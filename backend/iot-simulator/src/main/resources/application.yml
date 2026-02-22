@@ -1,0 +1,37 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: iot-simulator
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/iot_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: iot
+    password: iot123456
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.iot.simulator.entity
+
+device-service:
+  url: http://localhost:8081
+
+simulator:
+  mock-mode: false
+  mqtt:
+    broker: tcp://localhost:1883
+    username: 
+    password: 
+    client-id: iot-simulator
+    topic-prefix: iot
+    qos: 1
+    timeout: 30
+    keepalive: 60
+
+logging:
+  level:
+    com.iot.simulator: DEBUG
+    root: INFO

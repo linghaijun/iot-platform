@@ -1,0 +1,96 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: iot-api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: iot-auth
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/v1/auth/**
+        - id: iot-device
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/devices/**
+        - id: iot-device-groups
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/device-groups/**
+        - id: iot-device-types
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/device-types/**
+        - id: iot-data
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/v1/telemetry/**
+        - id: iot-data-shadow
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/v1/device-shadow/**
+        - id: iot-device-points
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/device-points/**
+        - id: iot-alert
+          uri: http://localhost:8087
+          predicates:
+            - Path=/api/v1/alerts/**
+        - id: iot-device-type-points
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/device-type-points/**
+        - id: iot-simulator
+          uri: http://localhost:8090
+          predicates:
+            - Path=/api/v1/simulator/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+      default-filters:
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 100
+            redis-rate-limiter.burstCapacity: 200
+            key-resolver: "#{@ipKeyResolver}"
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+jwt:
+  secret: iot-platform-jwt-secret-key-must-be-at-least-256-bits-long-for-security
+  whitelist:
+    - /api/v1/auth/login
+    - /api/v1/auth/register
+    - /api/v1/auth/refresh
+    - /actuator/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    com.iot.apigateway: DEBUG

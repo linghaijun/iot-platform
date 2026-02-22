@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iot-device-service
+  labels:
+    app: iot-device-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: iot-device-service
+  template:
+    metadata:
+      labels:
+        app: iot-device-service
+    spec:
+      containers:
+      - name: iot-device-service
+        image: iot-platform/device-service:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: prod
+        - name: MYSQL_HOST
+          value: iot-mysql
+        - name: MYSQL_PORT
+          value: "3306"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: iot-device-service
+spec:
+  selector:
+    app: iot-device-service
+  ports:
+  - port: 8080
+    targetPort: 8080
