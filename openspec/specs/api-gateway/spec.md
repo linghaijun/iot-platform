@@ -1,7 +1,8 @@
 # api-gateway Specification
 
 ## Purpose
-TBD - created by archiving change iot-system. Update Purpose after archive.
+IoT 平台 API 网关，提供统一的 API 入口，负责请求路由、认证、限流和 CORS 处理。
+
 ## Requirements
 ### Requirement: API Gateway Routing
 The API Gateway SHALL route incoming requests to appropriate backend services.
@@ -22,7 +23,7 @@ The API Gateway SHALL enforce authentication on protected routes.
 #### Scenario: Valid authentication
 - **WHEN** client provides valid JWT token in Authorization header
 - **THEN** request is forwarded to backend service
-- **AND** user identity is passed in request headers
+- **AND** user identity is passed in request headers (X-User-Id, X-Username)
 
 #### Scenario: Invalid or missing token
 - **WHEN** client provides invalid or missing JWT token
@@ -33,7 +34,7 @@ The API Gateway SHALL enforce authentication on protected routes.
 The API Gateway SHALL enforce rate limiting to prevent abuse.
 
 #### Scenario: Rate limit within quota
-- **WHEN** client makes request within rate limit
+- **WHEN** client makes request within rate limit (100 requests/second)
 - **THEN** request is processed normally
 - **AND** response includes rate limit headers (X-RateLimit-Limit, X-RateLimit-Remaining)
 
@@ -73,4 +74,3 @@ The API Gateway SHALL handle Cross-Origin Resource Sharing (CORS).
 - **WHEN** browser sends OPTIONS preflight request
 - **THEN** Gateway returns CORS headers
 - **AND** actual request is processed if origin is allowed
-
