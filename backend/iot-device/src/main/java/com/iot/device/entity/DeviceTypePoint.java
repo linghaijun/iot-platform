@@ -25,6 +25,7 @@ public class DeviceTypePoint implements Serializable {
     @TableField("data_type")
     private String dataType;
 
+    @TableField("`precision`")
     private Integer precision;
 
     private String unit;
