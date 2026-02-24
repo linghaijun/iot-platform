@@ -129,194 +129,176 @@ INSERT INTO device_group (group_name, parent_id, description, sort_order) VALUES
 ('车库', 3, '室外车库', 2);
 
 -- ============================================
--- 6. 设备位置
+-- 6. 设备位置 - 家庭房间
 -- ============================================
 INSERT INTO device_location (region, building, floor, room, latitude, longitude, description) VALUES
-('北京总部', '主楼', '1F', '大厅', 39.9042, 116.4074, '总部大楼一楼大厅'),
-('北京总部', '主楼', '1F', '会议室101', 39.9042, 116.4074, '一楼会议室'),
-('北京总部', '主楼', '2F', '办公区A', 39.9042, 116.4074, '二楼办公区A区'),
-('北京总部', '主楼', '2F', '办公区B', 39.9042, 116.4074, '二楼办公区B区'),
-('北京总部', '主楼', '3F', '会议室301', 39.9042, 116.4074, '三楼大会议室'),
-('北京总部', '主楼', '3F', '机房', 39.9042, 116.4074, '三楼服务器机房'),
-('北京研发', '研发楼', '1F', '实验室1', 39.9100, 116.4100, '研发一楼实验室'),
-('北京研发', '研发楼', '1F', '实验室2', 39.9100, 116.4100, '研发一楼实验室2'),
-('北京研发', '研发楼', '2F', '办公区', 39.9100, 116.4100, '研发二楼办公区'),
-('天津基地', '生产车间', '1F', '车间A', 39.1000, 117.2000, '天津生产基地车间A'),
-('天津基地', '生产车间', '1F', '车间B', 39.1000, 117.2000, '天津生产基地车间B'),
-('天津基地', '仓库', '1F', '原材料库', 39.1000, 117.2000, '原材料仓库'),
-('天津基地', '仓库', '1F', '成品库', 39.1000, 117.2000, '成品仓库');
+('家庭住宅', '主楼', '1F', '客厅', 39.9042, 116.4074, '一层客厅'),
+('家庭住宅', '主楼', '1F', '厨房', 39.9042, 116.4074, '一层厨房'),
+('家庭住宅', '主楼', '1F', '卫生间', 39.9042, 116.4074, '一层卫生间'),
+('家庭住宅', '主楼', '2F', '主卧', 39.9042, 116.4074, '二层主卧'),
+('家庭住宅', '主楼', '2F', '书房', 39.9042, 116.4074, '二层书房'),
+('家庭住宅', '主楼', '室外', '阳台', 39.9042, 116.4074, '室外阳台'),
+('家庭住宅', '主楼', '室外', '车库', 39.9042, 116.4074, '室外车库'),
+('家庭住宅', '主楼', '1F', '玄关', 39.9042, 116.4074, '一层玄关入口');
 
 -- ============================================
--- 7. 设备类型测点配置
+-- 7. 设备类型测点配置 - 家庭传感器
 -- ============================================
 -- 温湿度传感器测点
 INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
-(1, '温度', 'temperature', 'float', '°C', 'read', '25.0', '环境温度'),
-(1, '湿度', 'humidity', 'float', '%RH', 'read', '50.0', '环境湿度'),
+(1, '温度', 'temperature', 'float', '°C', 'read', '25.0', '室内温度'),
+(1, '湿度', 'humidity', 'float', '%RH', 'read', '50.0', '室内湿度'),
 (1, '电池电量', 'battery', 'integer', '%', 'read', '100', '电池剩余电量'),
 (1, '信号强度', 'signal', 'integer', 'dBm', 'read', '-60', '无线信号强度');
 
--- 智能电表测点
+-- 人体红外传感器测点
 INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
-(2, '电压', 'voltage', 'float', 'V', 'read', '220.0', '当前电压'),
-(2, '电流', 'current', 'float', 'A', 'read', '0.0', '当前电流'),
-(2, '功率', 'power', 'float', 'kW', 'read', '0.0', '当前功率'),
-(2, '电能', 'energy', 'float', 'kWh', 'read', '0.0', '累计电能'),
-(2, '功率因数', 'power_factor', 'float', '', 'read', '0.95', '功率因数'),
-(2, '频率', 'frequency', 'float', 'Hz', 'read', '50.0', '电网频率');
+(2, '人体存在', 'presence', 'boolean', '', 'read', 'false', '是否检测到人体'),
+(2, '移动状态', 'motion', 'boolean', '', 'read', 'false', '是否检测到移动'),
+(2, '电池电量', 'battery', 'integer', '%', 'read', '100', '电池剩余电量'),
+(2, '信号强度', 'signal', 'integer', 'dBm', 'read', '-60', '无线信号强度');
 
--- 智能门锁测点
+-- 门窗传感器测点
 INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
-(3, '锁状态', 'lock_state', 'boolean', '', 'read', 'true', 'true=锁定,false=解锁'),
+(3, '门窗状态', 'status', 'boolean', '', 'read', 'false', 'true=打开,false=关闭'),
 (3, '电池电量', 'battery', 'integer', '%', 'read', '100', '电池剩余电量'),
-(3, '开门记录', 'open_count', 'integer', '', 'read', '0', '今日开门次数'),
-(3, '远程开锁', 'remote_unlock', 'boolean', '', 'write', 'false', '远程开锁命令');
+(3, '信号强度', 'signal', 'integer', 'dBm', 'read', '-60', '无线信号强度');
 
--- 摄像头测点
+-- 烟雾报警器测点
 INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
-(4, '在线状态', 'online', 'boolean', '', 'read', 'true', '设备在线状态'),
-(4, '录制状态', 'recording', 'boolean', '', 'read', 'false', '是否正在录制'),
-(4, '移动侦测', 'motion_detect', 'boolean', '', 'read', 'false', '移动侦测报警'),
-(4, '存储使用率', 'storage_usage', 'integer', '%', 'read', '0', '存储空间使用率');
+(4, '烟雾浓度', 'smoke_level', 'integer', '', 'read', '0', '烟雾浓度等级0-100'),
+(4, '报警状态', 'alarm', 'boolean', '', 'read', 'false', '烟雾报警状态'),
+(4, '电池电量', 'battery', 'integer', '%', 'read', '100', '电池剩余电量'),
+(4, '自检状态', 'self_test', 'boolean', '', 'read', 'false', '自检进行中');
 
--- 空调控制器测点
+-- 天然气报警器测点
 INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
-(5, '运行状态', 'running', 'boolean', '', 'read', 'false', '空调运行状态'),
-(5, '当前温度', 'current_temp', 'float', '°C', 'read', '25.0', '当前室内温度'),
-(5, '设定温度', 'set_temp', 'float', '°C', 'read_write', '26.0', '设定目标温度'),
-(5, '运行模式', 'mode', 'string', '', 'read_write', 'cool', 'cool/heat/auto/fan/dry'),
-(5, '风速', 'fan_speed', 'string', '', 'read_write', 'auto', 'auto/low/medium/high');
-
--- 烟雾探测器测点
-INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
-(6, '烟雾浓度', 'smoke_level', 'integer', '', 'read', '0', '烟雾浓度等级0-100'),
-(6, '报警状态', 'alarm', 'boolean', '', 'read', 'false', '烟雾报警状态'),
-(6, '电池电量', 'battery', 'integer', '%', 'read', '100', '电池剩余电量'),
-(6, '自检状态', 'self_test', 'boolean', '', 'read', 'false', '自检进行中');
+(5, '天然气浓度', 'gas_level', 'integer', 'ppm', 'read', '0', '天然气浓度'),
+(5, '报警状态', 'alarm', 'boolean', '', 'read', 'false', '天然气泄漏报警'),
+(5, '电池电量', 'battery', 'integer', '%', 'read', '100', '电池剩余电量');
 
 -- 水浸传感器测点
 INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
-(7, '水浸状态', 'water_detected', 'boolean', '', 'read', 'false', '是否检测到水浸'),
+(6, '水浸状态', 'water_detected', 'boolean', '', 'read', 'false', '是否检测到水浸'),
+(6, '电池电量', 'battery', 'integer', '%', 'read', '100', '电池剩余电量'),
+(6, '信号强度', 'signal', 'integer', 'dBm', 'read', '-60', '无线信号强度');
+
+-- 光照传感器测点
+INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
+(7, '光照强度', 'illuminance', 'integer', 'lux', 'read', '0', '环境光照强度'),
 (7, '电池电量', 'battery', 'integer', '%', 'read', '100', '电池剩余电量'),
 (7, '信号强度', 'signal', 'integer', 'dBm', 'read', '-60', '无线信号强度');
 
--- 智能照明测点
+-- 智能插座测点
 INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
-(8, '开关状态', 'power', 'boolean', '', 'read_write', 'false', '灯光开关'),
-(8, '亮度', 'brightness', 'integer', '%', 'read_write', '100', '亮度百分比'),
-(8, '色温', 'color_temp', 'integer', 'K', 'read_write', '4000', '色温开尔文值'),
-(8, '功耗', 'power_consumption', 'float', 'W', 'read', '0.0', '当前功耗');
+(8, '开关状态', 'power', 'boolean', '', 'read_write', 'false', '插座开关'),
+(8, '当前功率', 'power_consumption', 'float', 'W', 'read', '0.0', '当前功耗'),
+(8, '累计电量', 'energy', 'float', 'kWh', 'read', '0.0', '累计用电量'),
+(8, '电压', 'voltage', 'float', 'V', 'read', '220.0', '当前电压');
 
--- 门禁控制器测点
+-- 智能灯测点
 INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
-(9, '门状态', 'door_state', 'string', '', 'read', 'closed', 'open/closed/forced'),
-(9, '刷卡记录', 'card_count', 'integer', '', 'read', '0', '今日刷卡次数'),
-(9, '远程开门', 'remote_open', 'boolean', '', 'write', 'false', '远程开门命令'),
-(9, '报警状态', 'alarm', 'boolean', '', 'read', 'false', '门禁报警状态');
+(9, '开关状态', 'power', 'boolean', '', 'read_write', 'false', '灯光开关'),
+(9, '亮度', 'brightness', 'integer', '%', 'read_write', '100', '亮度百分比'),
+(9, '色温', 'color_temp', 'integer', 'K', 'read_write', '4000', '色温开尔文值'),
+(9, '功耗', 'power_consumption', 'float', 'W', 'read', '0.0', '当前功耗');
 
--- 环境监测站测点
+-- 空气质量传感器测点
 INSERT INTO device_type_point (device_type_id, point_name, point_identifier, data_type, unit, access_mode, default_value, description) VALUES
 (10, 'PM2.5', 'pm25', 'integer', 'μg/m³', 'read', '0', 'PM2.5浓度'),
-(10, 'PM10', 'pm10', 'integer', 'μg/m³', 'read', '0', 'PM10浓度'),
 (10, 'CO2', 'co2', 'integer', 'ppm', 'read', '400', '二氧化碳浓度'),
-(10, '甲醛', 'formaldehyde', 'float', 'mg/m³', 'read', '0.0', '甲醛浓度'),
-(10, 'TVOC', 'tvoc', 'float', 'mg/m³', 'read', '0.0', '总挥发性有机物'),
-(10, '噪音', 'noise', 'float', 'dB', 'read', '40.0', '环境噪音');
+(10, '温度', 'temperature', 'float', '°C', 'read', '25.0', '室内温度'),
+(10, '湿度', 'humidity', 'float', '%RH', 'read', '50.0', '室内湿度'),
+(10, '电池电量', 'battery', 'integer', '%', 'read', '100', '电池剩余电量');
 
 -- ============================================
--- 8. 设备数据
+-- 8. 设备数据 - 家庭传感器实例
 -- ============================================
 INSERT INTO device (device_name, device_code, serial_number, device_type_id, api_key, mqtt_username, mqtt_password, status, group_id, location_id, description) VALUES
 -- 温湿度传感器
-('大厅温湿度传感器', 'TH-001', 'SN-TH-001', 1, 'api_key_th_001_x7k9m2', 'device_th_001', 'mqtt_pass_th_001', 'Online', 4, 1, '大厅入口温湿度监测'),
-('会议室101温湿度', 'TH-002', 'SN-TH-002', 1, 'api_key_th_002_p3n5q8', 'device_th_002', 'mqtt_pass_th_002', 'Online', 4, 2, '会议室101环境监测'),
-('办公区A温湿度', 'TH-003', 'SN-TH-003', 1, 'api_key_th_003_r2t6y1', 'device_th_003', 'mqtt_pass_th_003', 'Online', 5, 3, '二楼办公区A环境监测'),
-('机房温湿度', 'TH-004', 'SN-TH-004', 1, 'api_key_th_004_w4e8u3', 'device_th_004', 'mqtt_pass_th_004', 'Online', 6, 6, '机房环境监测'),
-('实验室1温湿度', 'TH-005', 'SN-TH-005', 1, 'api_key_th_005_i9o2p5', 'device_th_005', 'mqtt_pass_th_005', 'Online', 7, 7, '实验室环境监测'),
+('客厅温湿度传感器', 'TH-001', 'SN-TH-001', 1, 'api_key_th_001_x7k9m2', 'device_th_001', 'mqtt_pass_th_001', 'Online', 4, 1, '客厅温湿度监测'),
+('卧室温湿度传感器', 'TH-002', 'SN-TH-002', 1, 'api_key_th_002_p3n5q8', 'device_th_002', 'mqtt_pass_th_002', 'Online', 7, 4, '主卧温湿度监测'),
+('书房温湿度传感器', 'TH-003', 'SN-TH-003', 1, 'api_key_th_003_r2t6y1', 'device_th_003', 'mqtt_pass_th_003', 'Online', 8, 5, '书房温湿度监测'),
 
--- 智能电表
-('总配电室电表', 'MT-001', 'SN-MT-001', 2, 'api_key_mt_001_a1s2d3', 'device_mt_001', 'mqtt_pass_mt_001', 'Online', 4, 6, '总配电室智能电表'),
-('办公区电表', 'MT-002', 'SN-MT-002', 2, 'api_key_mt_002_f4g5h6', 'device_mt_002', 'mqtt_pass_mt_002', 'Online', 5, 3, '二楼办公区电表'),
-('车间A电表', 'MT-003', 'SN-MT-003', 2, 'api_key_mt_003_j7k8l9', 'device_mt_003', 'mqtt_pass_mt_003', 'Online', 9, 10, '车间A电力监测'),
-('车间B电表', 'MT-004', 'SN-MT-004', 2, 'api_key_mt_004_z1x2c3', 'device_mt_004', 'mqtt_pass_mt_004', 'Online', 10, 11, '车间B电力监测'),
+-- 人体红外传感器
+('客厅人体传感器', 'PIR-001', 'SN-PIR-001', 2, 'api_key_pir_001_a1s2d3', 'device_pir_001', 'mqtt_pass_pir_001', 'Online', 4, 1, '客厅人体检测'),
+('卧室人体传感器', 'PIR-002', 'SN-PIR-002', 2, 'api_key_pir_002_f4g5h6', 'device_pir_002', 'mqtt_pass_pir_002', 'Online', 7, 4, '主卧人体检测'),
+('玄关人体传感器', 'PIR-003', 'SN-PIR-003', 2, 'api_key_pir_003_j7k8l9', 'device_pir_003', 'mqtt_pass_pir_003', 'Online', 4, 8, '玄关人体检测'),
 
--- 智能门锁
-('会议室101门锁', 'LK-001', 'SN-LK-001', 3, 'api_key_lk_001_v4b5n6', 'device_lk_001', 'mqtt_pass_lk_001', 'Online', 4, 2, '会议室101智能门锁'),
-('机房门锁', 'LK-002', 'SN-LK-002', 3, 'api_key_lk_002_m7q8w9', 'device_lk_002', 'mqtt_pass_lk_002', 'Online', 6, 6, '机房门禁'),
-('实验室门锁', 'LK-003', 'SN-LK-003', 3, 'api_key_lk_003_e3r4t5', 'device_lk_003', 'mqtt_pass_lk_003', 'Online', 7, 7, '实验室门禁'),
-('仓库门锁', 'LK-004', 'SN-LK-004', 3, 'api_key_lk_004_y6u7i8', 'device_lk_004', 'mqtt_pass_lk_004', 'Offline', 11, 12, '原材料仓库门锁'),
+-- 门窗传感器
+('大门门窗传感器', 'DW-001', 'SN-DW-001', 3, 'api_key_dw_001_v4b5n6', 'device_dw_001', 'mqtt_pass_dw_001', 'Online', 4, 8, '大门状态检测'),
+('卧室窗户传感器', 'DW-002', 'SN-DW-002', 3, 'api_key_dw_002_m7q8w9', 'device_dw_002', 'mqtt_pass_dw_002', 'Online', 7, 4, '卧室窗户状态'),
+('阳台门传感器', 'DW-003', 'SN-DW-003', 3, 'api_key_dw_003_e3r4t5', 'device_dw_003', 'mqtt_pass_dw_003', 'Online', 9, 6, '阳台门状态'),
 
--- 摄像头
-('大厅摄像头', 'CAM-001', 'SN-CAM-001', 4, 'api_key_cam_001_o9p0a1', 'device_cam_001', 'mqtt_pass_cam_001', 'Online', 4, 1, '大厅监控摄像头'),
-('办公区摄像头', 'CAM-002', 'SN-CAM-002', 4, 'api_key_cam_002_s2d3f4', 'device_cam_002', 'mqtt_pass_cam_002', 'Online', 5, 3, '办公区监控'),
-('车间A摄像头', 'CAM-003', 'SN-CAM-003', 4, 'api_key_cam_003_g5h6j7', 'device_cam_003', 'mqtt_pass_cam_003', 'Online', 9, 10, '车间A监控'),
-('仓库摄像头', 'CAM-004', 'SN-CAM-004', 4, 'api_key_cam_004_k8l9z0', 'device_cam_004', 'mqtt_pass_cam_004', 'Online', 11, 12, '仓库监控'),
+-- 烟雾报警器
+('客厅烟雾报警器', 'SMK-001', 'SN-SMK-001', 4, 'api_key_smk_001_r1t2y3', 'device_smk_001', 'mqtt_pass_smk_001', 'Online', 4, 1, '客厅烟雾探测'),
+('厨房烟雾报警器', 'SMK-002', 'SN-SMK-002', 4, 'api_key_smk_002_u4i5o6', 'device_smk_002', 'mqtt_pass_smk_002', 'Online', 5, 2, '厨房烟雾探测'),
+('卧室烟雾报警器', 'SMK-003', 'SN-SMK-003', 4, 'api_key_smk_003_p7a8s9', 'device_smk_003', 'mqtt_pass_smk_003', 'Online', 7, 4, '卧室烟雾探测'),
 
--- 空调控制器
-('会议室101空调', 'AC-001', 'SN-AC-001', 5, 'api_key_ac_001_x1c2v3', 'device_ac_001', 'mqtt_pass_ac_001', 'Online', 4, 2, '会议室空调控制'),
-('办公区A空调', 'AC-002', 'SN-AC-002', 5, 'api_key_ac_002_b4n5m6', 'device_ac_002', 'mqtt_pass_ac_002', 'Online', 5, 3, '办公区空调控制'),
-('机房空调', 'AC-003', 'SN-AC-003', 5, 'api_key_ac_003_q7w8e9', 'device_ac_003', 'mqtt_pass_ac_003', 'Online', 6, 6, '机房精密空调'),
-
--- 烟雾探测器
-('大厅烟雾探测器', 'SMK-001', 'SN-SMK-001', 6, 'api_key_smk_001_r1t2y3', 'device_smk_001', 'mqtt_pass_smk_001', 'Online', 4, 1, '大厅烟雾探测'),
-('机房烟雾探测器', 'SMK-002', 'SN-SMK-002', 6, 'api_key_smk_002_u4i5o6', 'device_smk_002', 'mqtt_pass_smk_002', 'Online', 6, 6, '机房烟雾探测'),
-('车间A烟雾探测器', 'SMK-003', 'SN-SMK-003', 6, 'api_key_smk_003_p7a8s9', 'device_smk_003', 'mqtt_pass_smk_003', 'Online', 9, 10, '车间A烟雾探测'),
-('仓库烟雾探测器', 'SMK-004', 'SN-SMK-004', 6, 'api_key_smk_004_d1f2g3', 'device_smk_004', 'mqtt_pass_smk_004', 'Online', 11, 12, '仓库烟雾探测'),
+-- 天然气报警器
+('厨房天然气报警器', 'GAS-001', 'SN-GAS-001', 5, 'api_key_gas_001_d1f2g3', 'device_gas_001', 'mqtt_pass_gas_001', 'Online', 5, 2, '厨房天然气检测'),
 
 -- 水浸传感器
-('机房水浸传感器', 'WT-001', 'SN-WT-001', 7, 'api_key_wt_001_h4j5k6', 'device_wt_001', 'mqtt_pass_wt_001', 'Online', 6, 6, '机房漏水检测'),
-('仓库水浸传感器', 'WT-002', 'SN-WT-002', 7, 'api_key_wt_002_l7z8x9', 'device_wt_002', 'mqtt_pass_wt_002', 'Online', 11, 13, '成品仓库漏水检测'),
+('卫生间水浸传感器', 'WT-001', 'SN-WT-001', 6, 'api_key_wt_001_h4j5k6', 'device_wt_001', 'mqtt_pass_wt_001', 'Online', 6, 3, '卫生间漏水检测'),
+('厨房水浸传感器', 'WT-002', 'SN-WT-002', 6, 'api_key_wt_002_l7z8x9', 'device_wt_002', 'mqtt_pass_wt_002', 'Online', 5, 2, '厨房漏水检测'),
 
--- 智能照明
-('大厅照明', 'LGT-001', 'SN-LGT-001', 8, 'api_key_lgt_001_c1v2b3', 'device_lgt_001', 'mqtt_pass_lgt_001', 'Online', 4, 1, '大厅智能照明'),
-('会议室101照明', 'LGT-002', 'SN-LGT-002', 8, 'api_key_lgt_002_n4m5q6', 'device_lgt_002', 'mqtt_pass_lgt_002', 'Online', 4, 2, '会议室照明'),
-('办公区A照明', 'LGT-003', 'SN-LGT-003', 8, 'api_key_lgt_003_w7e8r9', 'device_lgt_003', 'mqtt_pass_lgt_003', 'Online', 5, 3, '办公区照明'),
-('车间A照明', 'LGT-004', 'SN-LGT-004', 8, 'api_key_lgt_004_t1y2u3', 'device_lgt_004', 'mqtt_pass_lgt_004', 'Online', 9, 10, '车间照明'),
+-- 光照传感器
+('客厅光照传感器', 'LUX-001', 'SN-LUX-001', 7, 'api_key_lux_001_c1v2b3', 'device_lux_001', 'mqtt_pass_lux_001', 'Online', 4, 1, '客厅光照检测'),
+('卧室光照传感器', 'LUX-002', 'SN-LUX-002', 7, 'api_key_lux_002_n4m5q6', 'device_lux_002', 'mqtt_pass_lux_002', 'Online', 7, 4, '卧室光照检测'),
 
--- 门禁控制器
-('大门门禁', 'ACS-001', 'SN-ACS-001', 9, 'api_key_acs_001_i4o5p6', 'device_acs_001', 'mqtt_pass_acs_001', 'Online', 4, 1, '大楼主入口门禁'),
-('研发楼门禁', 'ACS-002', 'SN-ACS-002', 9, 'api_key_acs_002_a7s8d9', 'device_acs_002', 'mqtt_pass_acs_002', 'Online', 8, 9, '研发楼门禁'),
-('车间门禁', 'ACS-003', 'SN-ACS-003', 9, 'api_key_acs_003_f1g2h3', 'device_acs_003', 'mqtt_pass_acs_003', 'Online', 9, 10, '车间入口门禁'),
+-- 智能插座
+('客厅电视插座', 'PLUG-001', 'SN-PLUG-001', 8, 'api_key_plug_001_w7e8r9', 'device_plug_001', 'mqtt_pass_plug_001', 'Online', 4, 1, '客厅电视电源'),
+('书房电脑插座', 'PLUG-002', 'SN-PLUG-002', 8, 'api_key_plug_002_t1y2u3', 'device_plug_002', 'mqtt_pass_plug_002', 'Online', 8, 5, '书房电脑电源'),
+('卧室空调插座', 'PLUG-003', 'SN-PLUG-003', 8, 'api_key_plug_003_i4o5p6', 'device_plug_003', 'mqtt_pass_plug_003', 'Online', 7, 4, '卧室空调电源'),
 
--- 环境监测站
-('大厅环境监测', 'ENV-001', 'SN-ENV-001', 10, 'api_key_env_001_j4k5l6', 'device_env_001', 'mqtt_pass_env_001', 'Online', 4, 1, '大厅空气质量监测'),
-('实验室环境监测', 'ENV-002', 'SN-ENV-002', 10, 'api_key_env_002_z7x8c9', 'device_env_002', 'mqtt_pass_env_002', 'Online', 7, 7, '实验室空气质量监测');
+-- 智能灯
+('客厅主灯', 'LIGHT-001', 'SN-LIGHT-001', 9, 'api_key_light_001_a7s8d9', 'device_light_001', 'mqtt_pass_light_001', 'Online', 4, 1, '客厅主照明'),
+('卧室主灯', 'LIGHT-002', 'SN-LIGHT-002', 9, 'api_key_light_002_f1g2h3', 'device_light_002', 'mqtt_pass_light_002', 'Online', 7, 4, '卧室主照明'),
+('书房台灯', 'LIGHT-003', 'SN-LIGHT-003', 9, 'api_key_light_003_j4k5l6', 'device_light_003', 'mqtt_pass_light_003', 'Online', 8, 5, '书房台灯'),
+('厨房灯', 'LIGHT-004', 'SN-LIGHT-004', 9, 'api_key_light_004_z7x8c9', 'device_light_004', 'mqtt_pass_light_004', 'Online', 5, 2, '厨房照明'),
+
+-- 空气质量传感器
+('客厅空气质量传感器', 'AIR-001', 'SN-AIR-001', 10, 'api_key_air_001_q1w2e3', 'device_air_001', 'mqtt_pass_air_001', 'Online', 4, 1, '客厅空气质量监测'),
+('卧室空气质量传感器', 'AIR-002', 'SN-AIR-002', 10, 'api_key_air_002_r4t5y6', 'device_air_002', 'mqtt_pass_air_002', 'Online', 7, 4, '卧室空气质量监测');
 
 -- ============================================
--- 9. 告警规则
+-- 9. 告警规则 - 家庭场景
 -- ============================================
 INSERT INTO alert_rule (rule_name, rule_type, device_type_id, point_identifier, condition_type, threshold_value, severity, duration, enabled, notification_channels, description) VALUES
--- 温湿度告警
-('高温告警', 'threshold', 1, 'temperature', 'gt', 35.0, 'Warning', 300, 1, 'email,sms', '温度超过35度告警'),
-('低温告警', 'threshold', 1, 'temperature', 'lt', 5.0, 'Warning', 300, 1, 'email,sms', '温度低于5度告警'),
-('高湿度告警', 'threshold', 1, 'humidity', 'gt', 80.0, 'Warning', 600, 1, 'email', '湿度超过80%告警'),
-('低电量告警', 'threshold', 1, 'battery', 'lt', 20, 'Info', 0, 1, 'email', '电池电量低于20%'),
+-- 温湿度传感器告警
+('室内高温告警', 'threshold', 1, 'temperature', 'gt', 30.0, 'Warning', 300, 1, 'email,sms', '室内温度超过30度'),
+('室内低温告警', 'threshold', 1, 'temperature', 'lt', 10.0, 'Warning', 300, 1, 'email,sms', '室内温度低于10度'),
+('室内高湿度告警', 'threshold', 1, 'humidity', 'gt', 70.0, 'Warning', 600, 1, 'email', '室内湿度超过70%'),
+('温湿度传感器低电量', 'threshold', 1, 'battery', 'lt', 20, 'Info', 0, 1, 'email', '电池电量低于20%'),
 
--- 电表告警
-('过压告警', 'threshold', 2, 'voltage', 'gt', 240.0, 'Critical', 60, 1, 'email,sms', '电压超过240V'),
-('欠压告警', 'threshold', 2, 'voltage', 'lt', 200.0, 'Warning', 60, 1, 'email,sms', '电压低于200V'),
-('过载告警', 'threshold', 2, 'power', 'gt', 100.0, 'Critical', 60, 1, 'email,sms', '功率超过100kW'),
+-- 人体传感器告警
+('人体传感器低电量', 'threshold', 2, 'battery', 'lt', 20, 'Info', 0, 1, 'email', '电池电量低于20%'),
 
--- 门锁告警
-('低电量告警', 'threshold', 3, 'battery', 'lt', 15, 'Warning', 0, 1, 'email', '门锁电池电量低于15%'),
+-- 门窗传感器告警
+('门窗传感器低电量', 'threshold', 3, 'battery', 'lt', 20, 'Info', 0, 1, 'email', '电池电量低于20%'),
 
--- 摄像头告警
-('存储空间告警', 'threshold', 4, 'storage_usage', 'gt', 90, 'Warning', 0, 1, 'email', '存储空间使用超过90%'),
+-- 烟雾报警器告警
+('烟雾报警', 'threshold', 4, 'smoke_level', 'gt', 50, 'Critical', 0, 1, 'email,sms,webhook', '检测到烟雾'),
+('烟雾报警器低电量', 'threshold', 4, 'battery', 'lt', 20, 'Warning', 0, 1, 'email', '烟雾报警器电量低'),
 
--- 空调告警
-('机房高温告警', 'threshold', 5, 'current_temp', 'gt', 28.0, 'Critical', 300, 1, 'email,sms', '机房温度超过28度'),
+-- 天然气报警器告警
+('天然气泄漏报警', 'threshold', 5, 'gas_level', 'gt', 100, 'Critical', 0, 1, 'email,sms,webhook', '检测到天然气泄漏'),
+('天然气报警器低电量', 'threshold', 5, 'battery', 'lt', 20, 'Warning', 0, 1, 'email', '天然气报警器电量低'),
 
--- 烟雾告警
-('烟雾报警', 'threshold', 6, 'smoke_level', 'gt', 50, 'Critical', 0, 1, 'email,sms,webhook', '烟雾浓度超过阈值'),
-('烟雾探测器低电量', 'threshold', 6, 'battery', 'lt', 20, 'Warning', 0, 1, 'email', '烟雾探测器电量低'),
+-- 水浸传感器告警
+('水浸报警', 'threshold', 6, 'water_detected', 'eq', 1, 'Critical', 0, 1, 'email,sms,webhook', '检测到漏水'),
+('水浸传感器低电量', 'threshold', 6, 'battery', 'lt', 20, 'Info', 0, 1, 'email', '电池电量低于20%'),
 
--- 水浸告警
-('水浸报警', 'threshold', 7, 'water_detected', 'eq', 1, 'Critical', 0, 1, 'email,sms,webhook', '检测到水浸'),
+-- 光照传感器告警
+('光照传感器低电量', 'threshold', 7, 'battery', 'lt', 20, 'Info', 0, 1, 'email', '电池电量低于20%'),
 
--- 环境监测告警
+-- 智能插座告警
+('插座过载告警', 'threshold', 8, 'power_consumption', 'gt', 2000.0, 'Critical', 60, 1, 'email,sms', '功率超过2000W'),
+
+-- 空气质量传感器告警
 ('PM2.5超标告警', 'threshold', 10, 'pm25', 'gt', 75, 'Warning', 600, 1, 'email', 'PM2.5超过75μg/m³'),
 ('CO2超标告警', 'threshold', 10, 'co2', 'gt', 1000, 'Warning', 600, 1, 'email', 'CO2浓度超过1000ppm'),
-('甲醛超标告警', 'threshold', 10, 'formaldehyde', 'gt', 0.08, 'Critical', 300, 1, 'email,sms', '甲醛浓度超标'),
+('空气质量传感器低电量', 'threshold', 10, 'battery', 'lt', 20, 'Info', 0, 1, 'email', '电池电量低于20%'),
 
 -- 设备离线告警
 ('设备离线告警', 'offline', NULL, NULL, NULL, NULL, 'Warning', 300, 1, 'email', '设备离线超过5分钟');
