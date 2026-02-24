@@ -37,7 +37,7 @@ public class TelemetryKafkaConsumer {
     )
     public void consumeTelemetry(List<ConsumerRecord<String, String>> records) {
         long startTime = System.currentTimeMillis();
-        log.info("Received batch of {} records from topic {}", records.size(), IotConstant.Kafka.TOPIC_RAW);
+        log.debug("Received batch of {} records from topic {}", records.size(), IotConstant.Kafka.TOPIC_RAW);
 
         List<TelemetryData> allTelemetryData = new ArrayList<>();
         int parseErrors = 0;
@@ -61,7 +61,7 @@ public class TelemetryKafkaConsumer {
                 influxDBService.writePoints(allTelemetryData);
                 long elapsed = System.currentTimeMillis() - startTime;
                 totalProcessed.addAndGet(allTelemetryData.size());
-                log.info("Successfully wrote {} telemetry points to InfluxDB in {}ms", allTelemetryData.size(), elapsed);
+                log.debug("Successfully wrote {} telemetry points to InfluxDB in {}ms", allTelemetryData.size(), elapsed);
 
                 updateDeviceShadows(allTelemetryData);
 

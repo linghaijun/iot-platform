@@ -29,7 +29,7 @@ public class MqttMessageHandler {
     public void handleTelemetryMessage(String topic, String payload) {
         try {
             Long deviceId = extractDeviceId(topic);
-            log.info("Received telemetry from device: {}", deviceId);
+            log.debug("Received telemetry from device: {}", deviceId);
             
             Map<String, Object> dataMap = objectMapper.readValue(payload, Map.class);
             List<TelemetryData> telemetryList = new ArrayList<>();

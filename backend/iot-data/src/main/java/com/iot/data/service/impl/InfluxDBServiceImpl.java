@@ -60,7 +60,7 @@ public class InfluxDBServiceImpl implements InfluxDBService {
         
         try {
             writeApi.writePoints(points);
-            log.info("Successfully wrote {} points to InfluxDB", points.size());
+            log.debug("Successfully wrote {} points to InfluxDB", points.size());
         } catch (Exception e) {
             log.error("Failed to write points to InfluxDB", e);
             throw new RuntimeException("Failed to write points to InfluxDB", e);
@@ -202,30 +202,41 @@ public class InfluxDBServiceImpl implements InfluxDBService {
             return;
         }
         
+        // 统一将 value 字段存储为 float 类型，避免 InfluxDB 字段类型冲突
+        // boolean 值转换为 1.0/0.0，字符串值存储到 value_string 字段
         if (value instanceof Number) {
             point.addField("value", ((Number) value).doubleValue());
         } else if (value instanceof Boolean) {
-            point.addField("value", (Boolean) value);
+            // boolean 转换为 float: true -> 1.0, false -> 0.0
+            point.addField("value", ((Boolean) value) ? 1.0 : 0.0);
+            // 同时保留原始类型标记
+            point.addField("value_type", "boolean");
         } else if (value instanceof String) {
             String strVal = (String) value;
             try {
-                if (strVal.contains(".")) {
+                if (strVal.equalsIgnoreCase("true") || strVal.equalsIgnoreCase("false")) {
+                    // boolean 字符串转换为 float
+                    point.addField("value", Boolean.parseBoolean(strVal) ? 1.0 : 0.0);
+                    point.addField("value_type", "boolean");
+                } else if (strVal.contains(".")) {
                     point.addField("value", Double.parseDouble(strVal));
-                } else if (strVal.equalsIgnoreCase("true") || strVal.equalsIgnoreCase("false")) {
-                    point.addField("value", Boolean.parseBoolean(strVal));
                 } else {
                     try {
-                        Long.parseLong(strVal);
-                        point.addField("value", Long.parseLong(strVal));
+                        point.addField("value", Double.parseDouble(strVal));
                     } catch (NumberFormatException e) {
+                        // 无法解析为数字的字符串，存储到 value_string 字段
                         point.addField("value_string", strVal);
+                        point.addField("value_type", "string");
                     }
                 }
             } catch (NumberFormatException e) {
                 point.addField("value_string", strVal);
+                point.addField("value_type", "string");
             }
         } else {
+            // 其他类型转为字符串存储
             point.addField("value_string", value.toString());
+            point.addField("value_type", "string");
         }
     }
     

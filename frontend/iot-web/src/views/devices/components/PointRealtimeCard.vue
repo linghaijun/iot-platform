@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { DevicePoint } from '@/api/device'
+import { formatValueByPrecision } from '@/utils/format'
 
 interface Props {
   point: DevicePoint
@@ -30,21 +31,10 @@ interface Props {
 const props = defineProps<Props>()
 
 const displayValue = computed(() => {
-  if (props.value === null || props.value === undefined) {
-    return '-'
-  }
-  if (typeof props.value === 'boolean') {
-    return props.value ? 'ON' : 'OFF'
-  }
-  if (typeof props.value === 'number') {
-    return props.value.toFixed(2)
-  }
-  if (typeof props.value === 'string') {
-    const num = parseFloat(props.value)
-    if (!isNaN(num)) {
-      return num.toFixed(2)
-    }
-  }
-  return props.value
+  return formatValueByPrecision(props.value, {
+    dataType: props.point.dataType,
+    precision: props.point.precision,
+    unit: props.point.unit
+  })
 })
 </script>

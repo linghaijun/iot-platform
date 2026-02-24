@@ -24,6 +24,7 @@ public class HouseViewDeviceDTO {
         private String pointIdentifier;
         private String pointName;
         private String dataType;
+        private Integer precision;
         private String unit;
         private Boolean showInHouse;
         private Integer displayOrder;

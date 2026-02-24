@@ -327,6 +327,7 @@ public class DeviceServiceImpl extends ServiceImpl<DeviceMapper, Device> impleme
                     pointDTO.setPointIdentifier(point.getPointIdentifier());
                     pointDTO.setPointName(point.getPointName());
                     pointDTO.setDataType(point.getDataType());
+                    pointDTO.setPrecision(point.getPrecision());
                     pointDTO.setUnit(point.getUnit());
                     pointDTO.setShowInHouse(point.getShowInHouse());
                     pointDTO.setDisplayOrder(point.getDisplayOrder());

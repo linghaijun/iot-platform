@@ -9,6 +9,7 @@ public class PointChartConfigDTO {
     private String pointIdentifier;
     private String pointName;
     private String dataType;
+    private Integer precision;
     private String unit;
     private String aggregationType;
 }

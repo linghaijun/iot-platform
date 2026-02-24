@@ -24,7 +24,9 @@ public class DevicePoint implements Serializable {
     
     @TableField("data_type")
     private String dataType;
-    
+
+    private Integer precision;
+
     private String unit;
     
     @TableField("access_mode")

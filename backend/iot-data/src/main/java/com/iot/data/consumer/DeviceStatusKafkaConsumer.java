@@ -35,7 +35,7 @@ public class DeviceStatusKafkaConsumer {
                 String status = (String) statusMessage.get("status");
                 String reason = (String) statusMessage.get("reason");
                 
-                log.info("Received device status from Kafka: deviceId={}, status={}, reason={}", deviceId, status, reason);
+                log.debug("Received device status from Kafka: deviceId={}, status={}, reason={}", deviceId, status, reason);
                 
                 if ("online".equals(status)) {
                     if ("heartbeat".equals(reason)) {

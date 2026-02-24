@@ -15,6 +15,15 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
+mqtt:
+  broker: tcp://localhost:1883
+  client-id: iot-gateway
+  timeout: 30
+  keepalive: 60
+  retry:
+    max-attempts: 10
+    delay-seconds: 5
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true

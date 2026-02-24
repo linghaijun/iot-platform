@@ -7,10 +7,6 @@
           <div>
             <p class="text-sm text-iot-muted">{{ stat.title }}</p>
             <p class="text-2xl font-display font-bold text-white mt-1">{{ stat.value }}</p>
-            <p class="text-xs mt-2" :class="stat.changeColor">
-              <span>{{ stat.change }}</span>
-              <span class="ml-1">较昨日</span>
-            </p>
           </div>
           <div class="w-12 h-12 rounded-xl flex items-center justify-center" :class="stat.bgColor">
             <component :is="stat.icon" class="w-6 h-6 text-white" />
@@ -163,32 +159,24 @@ const stats = computed(() => [
   { 
     title: '设备总数', 
     value: deviceStats.value.total.toLocaleString(), 
-    change: deviceStats.value.totalChange || '+0%', 
-    changeColor: 'text-iot-success', 
     bgColor: 'bg-iot-primary', 
     icon: h('svg', { fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24' }, [h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z' })]) 
   },
   { 
     title: '在线设备', 
     value: deviceStats.value.online.toLocaleString(), 
-    change: deviceStats.value.onlineChange || '+0%', 
-    changeColor: 'text-iot-success', 
     bgColor: 'bg-iot-success', 
     icon: h('svg', { fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24' }, [h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M5 13l4 4L19 7' })]) 
   },
   { 
     title: '告警数量', 
     value: deviceStats.value.alert.toLocaleString(), 
-    change: deviceStats.value.alertChange || '-0%', 
-    changeColor: 'text-iot-danger', 
     bgColor: 'bg-iot-warning', 
     icon: h('svg', { fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24' }, [h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' })]) 
   },
   { 
     title: '离线设备', 
     value: deviceStats.value.offline.toLocaleString(), 
-    change: deviceStats.value.offlineChange || '-0%', 
-    changeColor: 'text-iot-danger', 
     bgColor: 'bg-iot-secondary', 
     icon: h('svg', { fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24' }, [h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6' })]) 
   }

@@ -279,6 +279,7 @@ export interface DevicePoint {
   pointIdentifier: string
   pointName: string
   dataType: string
+  precision?: number
   unit?: string
   accessMode: string
   customValue?: string
@@ -301,6 +302,7 @@ export interface HouseViewPoint {
   pointIdentifier: string
   pointName: string
   dataType: string
+  precision?: number
   unit?: string
   showInHouse: boolean
   displayOrder: number
@@ -326,6 +328,7 @@ export interface PointDisplayConfig {
   pointId: number
   showInHouse?: boolean
   displayOrder?: number
+  precision?: number
 }
 
 export interface PointChartConfig {
@@ -334,6 +337,7 @@ export interface PointChartConfig {
   pointIdentifier: string
   pointName: string
   dataType: string
+  precision?: number
   unit?: string
   aggregationType: string
 }

@@ -129,6 +129,7 @@ public class DevicePointServiceImpl extends ServiceImpl<DevicePointMapper, Devic
             dto.setPointIdentifier(point.getPointIdentifier());
             dto.setPointName(point.getPointName());
             dto.setDataType(point.getDataType());
+            dto.setPrecision(point.getPrecision());
             dto.setUnit(point.getUnit());
             dto.setAggregationType(point.getAggregationType() != null ? point.getAggregationType() : "mean");
             return dto;
@@ -169,6 +170,9 @@ public class DevicePointServiceImpl extends ServiceImpl<DevicePointMapper, Devic
         if (config.getDisplayOrder() != null) {
             updatePoint.setDisplayOrder(config.getDisplayOrder());
         }
+        if (config.getPrecision() != null) {
+            updatePoint.setPrecision(config.getPrecision());
+        }
         return updateById(updatePoint);
     }
     
@@ -185,6 +189,9 @@ public class DevicePointServiceImpl extends ServiceImpl<DevicePointMapper, Devic
             }
             if (config.getDisplayOrder() != null) {
                 updatePoint.setDisplayOrder(config.getDisplayOrder());
+            }
+            if (config.getPrecision() != null) {
+                updatePoint.setPrecision(config.getPrecision());
             }
             updateById(updatePoint);
         }

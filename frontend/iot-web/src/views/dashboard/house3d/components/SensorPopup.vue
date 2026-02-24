@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { HouseViewDevice } from '@/api/device'
+import { formatValueByPrecision } from '@/utils/format'
 
 const props = defineProps<{
   device: HouseViewDevice
@@ -21,19 +22,8 @@ const statusConfig = computed(() => {
   return configs[props.device.status] || configs.Offline
 })
 
-const formatValue = (value: unknown, dataType: string, unit?: string) => {
-  if (value === null || value === undefined) return '--'
-  
-  let displayValue = String(value)
-  
-  if (dataType === 'float' || dataType === 'integer') {
-    const num = Number(value)
-    if (!isNaN(num)) {
-      displayValue = dataType === 'float' ? num.toFixed(2) : num.toString()
-    }
-  }
-  
-  return unit ? `${displayValue} ${unit}` : displayValue
+const formatValue = (value: unknown, dataType: string, precision?: number, unit?: string) => {
+  return formatValueByPrecision(value, { dataType, precision, unit })
 }
 
 const popupStyle = computed(() => ({
@@ -84,7 +74,7 @@ const popupStyle = computed(() => ({
         >
           <span class="text-xs text-iot-muted">{{ point.pointName }}</span>
           <span class="text-sm font-medium text-white">
-            {{ formatValue(point.latestValue, point.dataType, point.unit) }}
+            {{ formatValue(point.latestValue, point.dataType, point.precision, point.unit) }}
           </span>
         </div>
         <div v-if="!device.points?.length" class="py-6 text-center text-iot-muted text-sm">

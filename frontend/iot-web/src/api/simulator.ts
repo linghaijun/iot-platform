@@ -13,6 +13,7 @@ export interface DeviceTypePoint {
   pointName: string
   pointIdentifier: string
   dataType: string
+  precision?: number
   unit: string
   accessMode: string
   defaultValue?: string

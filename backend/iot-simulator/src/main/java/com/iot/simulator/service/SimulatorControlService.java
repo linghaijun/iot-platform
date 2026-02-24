@@ -105,6 +105,17 @@ public class SimulatorControlService {
     // 更新配置
     public Long updateConfig(Long configId, SimulatorConfigRequest request) {
         SimulatorConfigEntity entity = configService.updateConfig(configId, request);
+        
+        // 如果实例存在且未在运行，重新加载配置以更新设备列表
+        instanceManager.getInstance(configId).ifPresent(instance -> {
+            if (!instance.isRunning()) {
+                log.info("Reloading config {} after update, instance is not running", configId);
+                loadConfig(configId);
+            } else {
+                log.info("Config {} updated but instance is running, changes will apply on next start", configId);
+            }
+        });
+        
         return entity.getId();
     }
     
@@ -123,10 +134,8 @@ public class SimulatorControlService {
     
     // 启动模拟器
     public synchronized void start(Long configId) {
-        // 如果实例不存在，先加载配置
-        if (!instanceManager.hasInstance(configId)) {
-            loadConfig(configId);
-        }
+        // 总是重新加载配置，确保使用最新的设备列表
+        loadConfig(configId);
         
         SimulatorInstance instance = instanceManager.getInstance(configId)
             .orElseThrow(() -> new IllegalStateException("Simulator instance not found: " + configId));
