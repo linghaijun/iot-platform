@@ -201,7 +201,8 @@ const handleFullscreenChange = () => {
 
 onMounted(() => {
   fetchDevices()
-  refreshInterval.value = window.setInterval(fetchShadowData, 5000)
+  // 定期刷新设备列表和影子数据，更新在线/离线数量
+  refreshInterval.value = window.setInterval(fetchDevices, 10000)
   document.addEventListener('fullscreenchange', handleFullscreenChange)
   document.addEventListener('pointermove', handlePointerMove)
 })
