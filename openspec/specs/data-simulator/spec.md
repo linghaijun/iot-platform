@@ -43,20 +43,22 @@ The simulator SHALL support simulating events like device online/offline.
 - **THEN** alert is triggered in the system
 
 ### Requirement: Simulator Control
-The simulator SHALL provide start, stop, and pause controls.
+The simulator SHALL provide start, stop, and pause controls for each configuration independently.
 
 #### Scenario: Start simulation
-- **WHEN** user starts simulator
-- **THEN** all configured virtual devices begin generating data
+- **WHEN** user starts simulator for a specific configId
+- **THEN** the simulator instance for that configId begins generating data
+- **AND** other simulator instances are not affected
 
 #### Scenario: Stop simulation
-- **WHEN** user stops simulator
-- **THEN** all devices stop generating data
+- **WHEN** user stops simulator for a specific configId
+- **THEN** the simulator instance for that configId stops generating data
 - **AND** system state is preserved
+- **AND** other running instances continue
 
 #### Scenario: Pause simulation
-- **WHEN** user pauses simulator
-- **THEN** data generation is suspended
+- **WHEN** user pauses simulator for a specific configId
+- **THEN** data generation is suspended for that instance
 - **AND** can be resumed from same state
 
 ### Requirement: Frontend Menu Integration
@@ -73,19 +75,18 @@ The system SHALL provide a menu entry for the data simulator in the frontend nav
 - **AND** the page URL is /simulator
 
 ### Requirement: Simulator Status Display
-The frontend SHALL display the current simulator status and statistics.
+The frontend SHALL display the current status for each simulator configuration.
 
-#### Scenario: View simulator status
-- **WHEN** user opens the simulator page
-- **THEN** the current status (running/stopped/paused) is displayed
-- **AND** the device count and active device count are shown
-- **AND** the total data points generated is displayed
-- **AND** the start time and last data time are shown
+#### Scenario: View configuration status
+- **WHEN** user views the simulator page
+- **THEN** each saved configuration shows its current status (running/stopped/paused)
+- **AND** the device count for each configuration is shown
+- **AND** the active device count for each configuration is shown
 
 #### Scenario: Status auto-refresh
-- **WHEN** simulator is running
-- **THEN** the status is refreshed every 5 seconds
-- **AND** the UI reflects the latest state
+- **WHEN** any simulator is running
+- **THEN** all statuses are refreshed every 5 seconds
+- **AND** the UI reflects the latest state for each configuration
 
 ### Requirement: Device Type Selection
 The frontend SHALL allow users to select a device type for simulation.
@@ -198,30 +199,30 @@ The system SHALL allow users to manage saved simulator configurations.
 - **AND** the new configuration becomes the selected configuration
 
 ### Requirement: Simulator Control UI
-The frontend SHALL provide controls to start, stop, pause, and resume the simulator.
+The frontend SHALL provide controls to start, stop, pause, and resume each simulator configuration independently.
 
 #### Scenario: Start simulator
-- **WHEN** user clicks the start button
-- **THEN** start API is called
-- **AND** simulator status changes to running
-- **AND** start button is disabled, stop and pause buttons are enabled
+- **WHEN** user clicks the start button for a configuration
+- **THEN** start API is called with the configId
+- **AND** that configuration's status changes to running
+- **AND** start button for that config is disabled, stop and pause buttons are enabled
 
 #### Scenario: Stop simulator
-- **WHEN** user clicks the stop button
-- **THEN** stop API is called
-- **AND** simulator status changes to stopped
-- **AND** stop and pause buttons are disabled, start button is enabled
+- **WHEN** user clicks the stop button for a configuration
+- **THEN** stop API is called with the configId
+- **AND** that configuration's status changes to stopped
+- **AND** stop and pause buttons for that config are disabled, start button is enabled
 
 #### Scenario: Pause simulator
-- **WHEN** user clicks the pause button while simulator is running
-- **THEN** pause API is called
-- **AND** simulator status changes to paused
+- **WHEN** user clicks the pause button while a configuration is running
+- **THEN** pause API is called with the configId
+- **AND** that configuration's status changes to paused
 - **AND** pause button changes to resume button
 
 #### Scenario: Resume simulator
-- **WHEN** user clicks the resume button while simulator is paused
-- **THEN** resume API is called
-- **AND** simulator status changes to running
+- **WHEN** user clicks the resume button while a configuration is paused
+- **THEN** resume API is called with the configId
+- **AND** that configuration's status changes to running
 - **AND** resume button changes to pause button
 
 ### Requirement: Device List Display
@@ -231,18 +232,3 @@ The frontend SHALL display the list of simulated devices and their status.
 - **WHEN** user views the simulator page
 - **THEN** a list of simulated devices is displayed
 - **AND** each device shows its ID, name, and online/offline status
-
-#### Scenario: Trigger device offline
-- **WHEN** user clicks offline button for a device
-- **THEN** device offline API is called
-- **AND** device status changes to offline
-
-#### Scenario: Trigger device online
-- **WHEN** user clicks online button for a device
-- **THEN** device online API is called
-- **AND** device status changes to online
-
-#### Scenario: Trigger device alert
-- **WHEN** user clicks alert button for a device
-- **THEN** alert trigger API is called
-- **AND** alert is generated in the system

@@ -6,8 +6,8 @@ import com.iot.simulator.dto.DeviceControlRequest;
 import com.iot.simulator.dto.RealDeviceDTO;
 import com.iot.simulator.dto.SimulatorConfigRequest;
 import com.iot.simulator.dto.SimulatorStatusResponse;
-import com.iot.simulator.entity.SimulatorConfig;
 import com.iot.simulator.entity.SimulatorConfigEntity;
+import com.iot.simulator.entity.SimulatorInstance;
 import com.iot.simulator.service.SimulatorControlService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,10 +28,17 @@ public class SimulatorController {
     
     @PostMapping("/configure")
     @Operation(summary = "配置模拟器")
-    public Result<SimulatorConfig> configure(@RequestBody SimulatorConfigRequest request) {
+    public Result<SimulatorInstance> configure(
+            @RequestParam(required = false) Long configId,
+            @RequestBody SimulatorConfigRequest request) {
         try {
-            SimulatorConfig config = simulatorControlService.configure(request);
-            return Result.success(config);
+            // 如果没有 configId，先保存配置获取 ID
+            if (configId == null) {
+                String name = request.getName() != null ? request.getName() : "Default Simulator";
+                configId = simulatorControlService.saveConfig(name, request);
+            }
+            SimulatorInstance instance = simulatorControlService.configure(configId, request);
+            return Result.success(instance);
         } catch (Exception e) {
             return Result.error("Configuration failed: " + e.getMessage());
         }
@@ -42,7 +49,12 @@ public class SimulatorController {
     public Result<Long> saveConfig(@RequestBody SimulatorConfigRequest request) {
         try {
             String name = request.getName() != null ? request.getName() : "Default Simulator";
-            Long configId = simulatorControlService.saveConfig(name, request);
+            Long configId;
+            if (request.getConfigId() != null) {
+                configId = simulatorControlService.updateConfig(request.getConfigId(), request);
+            } else {
+                configId = simulatorControlService.saveConfig(name, request);
+            }
             return Result.success(configId);
         } catch (Exception e) {
             return Result.error("Save config failed: " + e.getMessage());
@@ -57,10 +69,10 @@ public class SimulatorController {
     
     @PostMapping("/load-config/{configId}")
     @Operation(summary = "加载模拟器配置")
-    public Result<SimulatorConfig> loadConfig(@PathVariable("configId") Long configId) {
+    public Result<SimulatorInstance> loadConfig(@PathVariable("configId") Long configId) {
         try {
-            SimulatorConfig config = simulatorControlService.loadConfig(configId);
-            return Result.success(config);
+            SimulatorInstance instance = simulatorControlService.loadConfig(configId);
+            return Result.success(instance);
         } catch (Exception e) {
             return Result.error("Load config failed: " + e.getMessage());
         }
@@ -85,9 +97,9 @@ public class SimulatorController {
     
     @PostMapping("/start")
     @Operation(summary = "启动模拟器")
-    public Result<String> start() {
+    public Result<String> start(@RequestParam("configId") Long configId) {
         try {
-            simulatorControlService.start();
+            simulatorControlService.start(configId);
             return Result.success("Simulator started successfully");
         } catch (Exception e) {
             return Result.error("Failed to start simulator: " + e.getMessage());
@@ -96,9 +108,9 @@ public class SimulatorController {
     
     @PostMapping("/stop")
     @Operation(summary = "停止模拟器")
-    public Result<String> stop() {
+    public Result<String> stop(@RequestParam("configId") Long configId) {
         try {
-            simulatorControlService.stop();
+            simulatorControlService.stop(configId);
             return Result.success("Simulator stopped successfully");
         } catch (Exception e) {
             return Result.error("Failed to stop simulator: " + e.getMessage());
@@ -107,9 +119,9 @@ public class SimulatorController {
     
     @PostMapping("/pause")
     @Operation(summary = "暂停模拟器")
-    public Result<String> pause() {
+    public Result<String> pause(@RequestParam("configId") Long configId) {
         try {
-            simulatorControlService.pause();
+            simulatorControlService.pause(configId);
             return Result.success("Simulator paused successfully");
         } catch (Exception e) {
             return Result.error("Failed to pause simulator: " + e.getMessage());
@@ -118,9 +130,9 @@ public class SimulatorController {
     
     @PostMapping("/resume")
     @Operation(summary = "恢复模拟器")
-    public Result<String> resume() {
+    public Result<String> resume(@RequestParam("configId") Long configId) {
         try {
-            simulatorControlService.resume();
+            simulatorControlService.resume(configId);
             return Result.success("Simulator resumed successfully");
         } catch (Exception e) {
             return Result.error("Failed to resume simulator: " + e.getMessage());
@@ -129,15 +141,21 @@ public class SimulatorController {
     
     @GetMapping("/status")
     @Operation(summary = "获取模拟器状态")
-    public Result<SimulatorStatusResponse> getStatus() {
-        return Result.success(simulatorControlService.getStatus());
+    public Result<?> getStatus(@RequestParam(required = false,value = "configId") Long configId) {
+        if (configId != null) {
+            return Result.success(simulatorControlService.getStatus(configId));
+        } else {
+            return Result.success(simulatorControlService.getAllStatus());
+        }
     }
     
     @PostMapping("/device/offline")
     @Operation(summary = "触发设备离线")
-    public Result<String> triggerDeviceOffline(@RequestBody DeviceControlRequest request) {
+    public Result<String> triggerDeviceOffline(
+            @RequestParam("configId") Long configId,
+            @RequestBody DeviceControlRequest request) {
         try {
-            simulatorControlService.triggerDeviceOffline(request.getDeviceId());
+            simulatorControlService.triggerDeviceOffline(configId, request.getDeviceId());
             return Result.success("Device offline event triggered");
         } catch (Exception e) {
             return Result.error("Failed to trigger offline event: " + e.getMessage());
@@ -146,9 +164,11 @@ public class SimulatorController {
     
     @PostMapping("/device/online")
     @Operation(summary = "触发设备上线")
-    public Result<String> triggerDeviceOnline(@RequestBody DeviceControlRequest request) {
+    public Result<String> triggerDeviceOnline(
+            @RequestParam Long configId,
+            @RequestBody DeviceControlRequest request) {
         try {
-            simulatorControlService.triggerDeviceOnline(request.getDeviceId());
+            simulatorControlService.triggerDeviceOnline(configId, request.getDeviceId());
             return Result.success("Device online event triggered");
         } catch (Exception e) {
             return Result.error("Failed to trigger online event: " + e.getMessage());
@@ -157,7 +177,9 @@ public class SimulatorController {
     
     @PostMapping("/device/alert")
     @Operation(summary = "触发设备告警")
-    public Result<String> triggerAlert(@RequestBody DeviceControlRequest request) {
+    public Result<String> triggerAlert(
+            @RequestParam Long configId,
+            @RequestBody DeviceControlRequest request) {
         try {
             String alertType = request.getParameters() != null 
                 ? (String) request.getParameters().getOrDefault("alertType", "threshold") 
@@ -165,7 +187,7 @@ public class SimulatorController {
             String message = request.getParameters() != null 
                 ? (String) request.getParameters().getOrDefault("message", "Alert triggered") 
                 : "Alert triggered";
-            simulatorControlService.triggerAlert(request.getDeviceId(), alertType, message);
+            simulatorControlService.triggerAlert(configId, request.getDeviceId(), alertType, message);
             return Result.success("Alert triggered successfully");
         } catch (Exception e) {
             return Result.error("Failed to trigger alert: " + e.getMessage());

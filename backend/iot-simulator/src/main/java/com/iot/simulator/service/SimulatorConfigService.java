@@ -13,6 +13,8 @@ public interface SimulatorConfigService extends IService<SimulatorConfigEntity> 
     
     SimulatorConfigEntity loadConfig(Long id);
     
+    SimulatorConfigEntity updateConfig(Long configId, SimulatorConfigRequest request);
+    
     boolean deleteConfig(Long id);
     
     SimulatorConfigEntity getByName(String name);

@@ -1,6 +1,6 @@
 package com.iot.simulator.dto;
 
-import com.iot.simulator.entity.SimulatorConfig;
+import com.iot.simulator.entity.SimulatorInstance;
 import com.iot.simulator.entity.SimulatedDevice;
 import lombok.Data;
 import java.time.LocalDateTime;
@@ -13,7 +13,7 @@ public class SimulatorStatusResponse {
     
     private String name;
     
-    private SimulatorConfig.SimulatorStatus status;
+    private SimulatorInstance.SimulatorStatus status;
     
     private Integer deviceCount;
     

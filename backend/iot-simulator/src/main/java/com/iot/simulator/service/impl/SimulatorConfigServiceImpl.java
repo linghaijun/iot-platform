@@ -24,6 +24,7 @@ public class SimulatorConfigServiceImpl extends ServiceImpl<SimulatorConfigMappe
         return list(new LambdaQueryWrapper<SimulatorConfigEntity>()
                 .orderByDesc(SimulatorConfigEntity::getUpdateTime));
     }
+
     
     @Override
     public SimulatorConfigEntity saveConfig(String name, SimulatorConfigRequest request) {
@@ -70,6 +71,40 @@ public class SimulatorConfigServiceImpl extends ServiceImpl<SimulatorConfigMappe
     @Override
     public SimulatorConfigEntity loadConfig(Long id) {
         return getById(id);
+    }
+    
+    @Override
+    public SimulatorConfigEntity updateConfig(Long configId, SimulatorConfigRequest request) {
+        SimulatorConfigEntity entity = getById(configId);
+        if (entity == null) {
+            throw new IllegalArgumentException("Config not found: " + configId);
+        }
+        
+        if (request.getName() != null) {
+            entity.setName(request.getName());
+        }
+        entity.setDeviceCount(request.getDeviceCount() != null ? request.getDeviceCount() : 10);
+        entity.setDataFrequencyMs(request.getDataFrequencyMs() != null ? request.getDataFrequencyMs() : 1000);
+        entity.setDeviceTypeId(request.getDeviceTypeId());
+        
+        if (request.getPointConfigs() != null) {
+            try {
+                entity.setPointConfigs(objectMapper.writeValueAsString(request.getPointConfigs()));
+            } catch (JsonProcessingException e) {
+                log.error("Failed to serialize point configs", e);
+            }
+        }
+        
+        if (request.getDeviceIds() != null) {
+            try {
+                entity.setDeviceIds(objectMapper.writeValueAsString(request.getDeviceIds()));
+            } catch (JsonProcessingException e) {
+                log.error("Failed to serialize device ids", e);
+            }
+        }
+        
+        updateById(entity);
+        return entity;
     }
     
     @Override

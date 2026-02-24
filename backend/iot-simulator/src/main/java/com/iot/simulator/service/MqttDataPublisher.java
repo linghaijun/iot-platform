@@ -43,6 +43,10 @@ public class MqttDataPublisher {
     private boolean mockMode;
     
     public void publishTelemetry(SimulatedDevice device) {
+        publishTelemetry(device, valueGenerator);
+    }
+    
+    public void publishTelemetry(SimulatedDevice device, ValueGenerator generator) {
         if (device.getStatus() == SimulatedDevice.DeviceStatus.OFFLINE) {
             return;
         }
@@ -51,7 +55,7 @@ public class MqttDataPublisher {
             Map<String, Object> telemetryData = new HashMap<>();
             
             for (SimulatedPoint point : device.getPoints()) {
-                Object value = valueGenerator.generateValue(point);
+                Object value = generator.generateValue(point);
                 point.setCurrentValue(value);
                 telemetryData.put(point.getPointId(), value);
             }
