@@ -119,4 +119,21 @@ public class MqttSubscriber implements CommandLineRunner {
         });
         log.info("Subscribed to topic: {}", TOPIC_RESPONSE);
     }
+
+    /**
+     * 重连后重新订阅主题（带消息监听器）
+     * 供 MqttConfig 在重连回调中调用
+     */
+    public void resubscribeOnReconnect() {
+        try {
+            if (mqttClient.isConnected()) {
+                subscribeToTopics();
+                log.info("Successfully re-subscribed to all topics with message listeners after reconnection");
+            } else {
+                log.warn("MQTT client not connected, cannot re-subscribe");
+            }
+        } catch (Exception e) {
+            log.error("Failed to re-subscribe to topics after reconnection", e);
+        }
+    }
 }

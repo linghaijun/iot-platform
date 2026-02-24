@@ -1,10 +1,13 @@
 package com.iot.gateway.config;
 
+import com.iot.gateway.service.MqttSubscriber;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 
 @Slf4j
 @Configuration
@@ -27,6 +30,15 @@ public class MqttConfig {
     
     @Value("${mqtt.keepalive:60}")
     private int keepalive;
+    
+    // 使用 @Lazy 延迟注入，避免循环依赖
+    // MqttConfig 创建 MqttClient，MqttSubscriber 依赖 MqttClient
+    private static MqttSubscriber mqttSubscriber;
+    
+    @Autowired
+    public void setMqttSubscriber(@Lazy MqttSubscriber mqttSubscriber) {
+        MqttConfig.mqttSubscriber = mqttSubscriber;
+    }
     
     private static final String[] TOPICS = {
         "iot/+/telemetry",
@@ -60,11 +72,17 @@ public class MqttConfig {
             public void connectComplete(boolean reconnect, String serverURI) {
                 if (reconnect) {
                     log.info("MQTT reconnected to broker: {}", serverURI);
-                    try {
-                        client.subscribe(TOPICS, QOS);
-                        log.info("Re-subscribed to all topics after reconnection");
-                    } catch (MqttException e) {
-                        log.error("Failed to re-subscribe to topics after reconnection", e);
+                    // 调用 MqttSubscriber 的重连订阅方法，确保带消息监听器
+                    if (mqttSubscriber != null) {
+                        mqttSubscriber.resubscribeOnReconnect();
+                    } else {
+                        log.warn("MqttSubscriber not available, attempting basic re-subscription without message listeners");
+                        try {
+                            client.subscribe(TOPICS, QOS);
+                            log.info("Re-subscribed to all topics after reconnection (without message listeners)");
+                        } catch (MqttException e) {
+                            log.error("Failed to re-subscribe to topics after reconnection", e);
+                        }
                     }
                 } else {
                     log.info("MQTT connected to broker: {}", serverURI);
