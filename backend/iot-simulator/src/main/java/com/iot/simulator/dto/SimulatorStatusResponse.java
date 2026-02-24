@@ -30,4 +30,10 @@ public class SimulatorStatusResponse {
     private List<SimulatedDevice> devices;
     
     private Long configId;
+    
+    private Long deviceTypeId;
+    
+    private List<SimulatorConfigRequest.PointConfig> pointConfigs;
+    
+    private List<Long> deviceIds;
 }

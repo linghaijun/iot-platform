@@ -3,6 +3,7 @@ package com.iot.device.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.iot.common.result.Result;
 import com.iot.device.dto.PointChartConfigDTO;
+import com.iot.device.dto.PointDisplayConfigDTO;
 import com.iot.device.entity.DevicePoint;
 import com.iot.device.service.DevicePointService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -79,6 +80,20 @@ public class DevicePointController {
             @PathVariable("pointId") Long pointId,
             @RequestParam("aggregationType") String aggregationType) {
         boolean success = devicePointService.updateAggregationType(pointId, aggregationType);
+        return success ? Result.success(true) : Result.error("更新失败");
+    }
+    
+    @PutMapping("/{id}/house-display")
+    @Operation(summary = "更新测点房屋展示配置")
+    public Result<Boolean> updateHouseDisplay(@PathVariable("id") Long id, @RequestBody PointDisplayConfigDTO config) {
+        boolean success = devicePointService.updateHouseDisplay(id, config);
+        return success ? Result.success(true) : Result.error("更新失败");
+    }
+    
+    @PutMapping("/house-display/batch")
+    @Operation(summary = "批量更新测点房屋展示配置")
+    public Result<Boolean> batchUpdateHouseDisplay(@RequestBody List<PointDisplayConfigDTO> configs) {
+        boolean success = devicePointService.batchUpdateHouseDisplay(configs);
         return success ? Result.success(true) : Result.error("更新失败");
     }
 }

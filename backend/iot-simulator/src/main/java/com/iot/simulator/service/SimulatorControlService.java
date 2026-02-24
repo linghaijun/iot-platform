@@ -100,7 +100,12 @@ public class SimulatorControlService {
         
         currentConfigId = configId;
         
-        return configure(request);
+        SimulatorConfig config = configure(request);
+        config.setDeviceTypeId(entity.getDeviceTypeId());
+        config.setPointConfigs(request.getPointConfigs());
+        config.setDeviceIds(request.getDeviceIds());
+        
+        return config;
     }
     
     public Long saveConfig(String name, SimulatorConfigRequest request) {
@@ -295,6 +300,9 @@ public class SimulatorControlService {
         response.setLastDataTime(lastDataTime);
         response.setDevices(deviceManagerService.getAllDevices());
         response.setConfigId(currentConfigId);
+        response.setDeviceTypeId(config.getDeviceTypeId());
+        response.setPointConfigs(config.getPointConfigs());
+        response.setDeviceIds(config.getDeviceIds());
         
         return response;
     }

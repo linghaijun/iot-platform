@@ -132,13 +132,24 @@ export function getDashboardChartData(
 }
 
 export interface DeviceShadowData {
-  [pointIdentifier: string]: number | string | boolean | null
+  [pointIdentifier: string]: {
+    value: number | string | boolean | null
+    timestamp?: string
+  }
 }
 
 export function getDeviceShadow(deviceId: number): AxiosPromise<DeviceShadowData> {
   return request({
     url: `/v1/device-shadow/${deviceId}`,
     method: 'get'
+  })
+}
+
+export function getDeviceShadowBatch(deviceIds: number[]): AxiosPromise<Record<number, DeviceShadowData>> {
+  return request({
+    url: '/v1/device-shadow/batch',
+    method: 'post',
+    data: { deviceIds }
   })
 }
 

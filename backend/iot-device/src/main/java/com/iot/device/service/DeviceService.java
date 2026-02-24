@@ -3,7 +3,9 @@ package com.iot.device.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.iot.device.dto.DeviceLocationDTO;
+import com.iot.device.dto.DevicePositionDTO;
 import com.iot.device.dto.DeviceStatisticsDTO;
+import com.iot.device.dto.HouseViewDeviceDTO;
 import com.iot.device.dto.RegionStatisticsDTO;
 import com.iot.device.entity.Device;
 
@@ -37,4 +39,10 @@ public interface DeviceService extends IService<Device> {
     List<DeviceLocationDTO> getDeviceLocations();
     
     List<RegionStatisticsDTO> getRegionStatistics();
+    
+    boolean updateDevicePosition(Long id, DevicePositionDTO position);
+    
+    boolean updateHouseDisplay(Long id, Boolean showInHouse);
+    
+    List<HouseViewDeviceDTO> getHouseViewDevices();
 }

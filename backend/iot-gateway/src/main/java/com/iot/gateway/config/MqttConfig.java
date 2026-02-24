@@ -1,10 +1,12 @@
 package com.iot.gateway.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+@Slf4j
 @Configuration
 public class MqttConfig {
     
@@ -26,6 +28,15 @@ public class MqttConfig {
     @Value("${mqtt.keepalive:60}")
     private int keepalive;
     
+    private static final String[] TOPICS = {
+        "iot/+/telemetry",
+        "iot/+/heartbeat",
+        "iot/+/event",
+        "iot/+/response"
+    };
+    
+    private static final int[] QOS = {1, 1, 1, 1};
+    
     @Bean
     public MqttConnectOptions mqttConnectOptions() {
         MqttConnectOptions options = new MqttConnectOptions();
@@ -43,22 +54,39 @@ public class MqttConfig {
     @Bean
     public MqttClient mqttClient() throws MqttException {
         MqttClient client = new MqttClient(broker, clientId + "_" + System.currentTimeMillis(), null);
-        client.setCallback(new MqttCallback() {
+        
+        client.setCallback(new MqttCallbackExtended() {
+            @Override
+            public void connectComplete(boolean reconnect, String serverURI) {
+                if (reconnect) {
+                    log.info("MQTT reconnected to broker: {}", serverURI);
+                    try {
+                        client.subscribe(TOPICS, QOS);
+                        log.info("Re-subscribed to all topics after reconnection");
+                    } catch (MqttException e) {
+                        log.error("Failed to re-subscribe to topics after reconnection", e);
+                    }
+                } else {
+                    log.info("MQTT connected to broker: {}", serverURI);
+                }
+            }
+            
             @Override
             public void connectionLost(Throwable cause) {
-                System.out.println("MQTT connection lost: " + cause.getMessage());
+                log.warn("MQTT connection lost: {}. Automatic reconnection will be attempted...", cause.getMessage());
             }
             
             @Override
             public void messageArrived(String topic, MqttMessage message) throws Exception {
-                System.out.println("Message received on topic: " + topic);
+                log.debug("Message received on topic: {}", topic);
             }
             
             @Override
             public void deliveryComplete(IMqttDeliveryToken token) {
-                System.out.println("Message delivered");
+                log.debug("Message delivered");
             }
         });
+        
         return client;
     }
 }

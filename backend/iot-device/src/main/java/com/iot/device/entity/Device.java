@@ -46,6 +46,18 @@ public class Device implements Serializable {
     
     private String description;
     
+    @TableField("position_x")
+    private Double positionX;
+    
+    @TableField("position_y")
+    private Double positionY;
+    
+    @TableField("position_z")
+    private Double positionZ;
+    
+    @TableField("show_in_house")
+    private Boolean showInHouse;
+    
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
     

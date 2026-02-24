@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.iot.common.page.PageResult;
 import com.iot.common.result.Result;
 import com.iot.device.dto.DeviceLocationDTO;
+import com.iot.device.dto.DevicePositionDTO;
 import com.iot.device.dto.DeviceStatisticsDTO;
+import com.iot.device.dto.HouseViewDeviceDTO;
 import com.iot.device.dto.RegionStatisticsDTO;
 import com.iot.device.entity.Device;
 import com.iot.device.service.DeviceService;
@@ -107,5 +109,25 @@ public class DeviceController {
     @Operation(summary = "获取区域统计")
     public Result<List<RegionStatisticsDTO>> getRegions() {
         return Result.success(deviceService.getRegionStatistics());
+    }
+    
+    @PutMapping("/{id}/position")
+    @Operation(summary = "更新设备位置")
+    public Result<Boolean> updatePosition(@PathVariable("id") Long id, @RequestBody DevicePositionDTO position) {
+        boolean success = deviceService.updateDevicePosition(id, position);
+        return success ? Result.success(true) : Result.error("更新失败");
+    }
+    
+    @PutMapping("/{id}/house-display")
+    @Operation(summary = "更新设备房屋展示配置")
+    public Result<Boolean> updateHouseDisplay(@PathVariable("id") Long id, @RequestParam("showInHouse") Boolean showInHouse) {
+        boolean success = deviceService.updateHouseDisplay(id, showInHouse);
+        return success ? Result.success(true) : Result.error("更新失败");
+    }
+    
+    @GetMapping("/house-view")
+    @Operation(summary = "获取房屋视图中的所有设备及其测点数据")
+    public Result<List<HouseViewDeviceDTO>> getHouseView() {
+        return Result.success(deviceService.getHouseViewDevices());
     }
 }

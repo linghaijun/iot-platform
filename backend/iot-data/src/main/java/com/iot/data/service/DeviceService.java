@@ -1,10 +1,14 @@
 package com.iot.data.service;
 
-import java.util.Map;
+import java.util.List;
 
 public interface DeviceService {
 
-    Long getDeviceIdByCode(String deviceCode);
-
-    Map<String, Long> getDeviceIdMapByCodes(java.util.List<String> deviceCodes);
+    boolean updateDeviceStatus(Long deviceId, String status);
+    
+    boolean updateLastSeenTime(Long deviceId);
+    
+    List<Long> getAllDeviceIds();
+    
+    List<Long> getOnlineDeviceIdsFromDb();
 }

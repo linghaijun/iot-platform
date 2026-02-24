@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -22,6 +23,14 @@ public class DeviceShadowController {
     public Result<Map<String, Object>> getShadow(@PathVariable("deviceId") Long deviceId) {
         Map<String, Object> shadow = deviceShadowService.getDeviceShadow(deviceId);
         return Result.success(shadow);
+    }
+    
+    @PostMapping("/batch")
+    @Operation(summary = "批量获取设备影子")
+    public Result<Map<Long, Map<String, Object>>> getShadowBatch(@RequestBody Map<String, List<Long>> request) {
+        List<Long> deviceIds = request.get("deviceIds");
+        Map<Long, Map<String, Object>> shadows = deviceShadowService.getDeviceShadowBatch(deviceIds);
+        return Result.success(shadows);
     }
     
     @PutMapping("/{deviceId}")

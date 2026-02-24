@@ -33,5 +33,5 @@ simulator:
 
 logging:
   level:
-    com.iot.simulator: DEBUG
+    com.iot.simulator: INFO
     root: INFO

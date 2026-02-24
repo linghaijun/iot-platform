@@ -33,12 +33,17 @@ The dashboard SHALL display real-time device data with automatic refresh using a
 #### Scenario: Auto-refresh configuration
 - **WHEN** user sets widget refresh interval (5s, 10s, 30s, 1m)
 - **THEN** widget automatically fetches new data from backend API at specified interval
-- **AND** loading indicator is shown during data fetch
+- **AND** loading indicator is NOT shown during auto-refresh (silent update)
 
 #### Scenario: API data fetch failure
-- **WHEN** real-time data fetch fails
-- **THEN** system displays error message
+- **WHEN** real-time data fetch fails during auto-refresh
+- **THEN** system logs error silently without displaying message
 - **AND** chart retains last successfully loaded data
+- **AND** retry mechanism continues on next interval
+
+#### Scenario: Initial load failure
+- **WHEN** initial data fetch fails
+- **THEN** system displays error message
 - **AND** retry mechanism is available
 
 ### Requirement: Chart Types
@@ -107,8 +112,13 @@ The dashboard SHALL display real-time statistics cards with data from backend AP
 #### Scenario: Statistics auto-refresh
 - **WHEN** dashboard is active
 - **THEN** statistics are refreshed every 30 seconds
-- **AND** loading indicator is shown during refresh
-- **AND** error handling displays appropriate message on failure
+- **AND** loading indicator is NOT shown during auto-refresh (silent update)
+- **AND** error handling logs error silently without displaying message on auto-refresh failure
+
+#### Scenario: Initial load with loading indicator
+- **WHEN** dashboard first loads
+- **THEN** loading indicator is shown during data fetch
+- **AND** error message is displayed if fetch fails
 
 ### Requirement: Alert List Display
 The dashboard SHALL display recent alerts fetched from alert management API.
@@ -217,3 +227,61 @@ The system SHALL provide API endpoint for querying multiple points with differen
 #### Scenario: Batch query with default aggregation
 - **WHEN** client omits aggregation type for a point in batch request
 - **THEN** system uses "mean" as default aggregation
+
+### Requirement: 3D House View Integration
+The dashboard SHALL display a 3D house view in the real-time monitoring area.
+
+#### Scenario: Display 3D house view
+- **WHEN** dashboard page loads
+- **THEN** system displays 3D house view with sensor markers
+- **AND** shows sensor status statistics (online/offline/alert counts)
+
+#### Scenario: 3D scene initialization
+- **WHEN** dashboard page loads
+- **THEN** system fetches house view devices from API
+- **AND** initializes TresCanvas with house model
+- **AND** displays sensor markers at their configured positions
+
+#### Scenario: Resource management
+- **WHEN** user navigates away from dashboard
+- **THEN** system disposes 3D scene and releases WebGL resources
+
+#### Scenario: Auto refresh without loading
+- **WHEN** 30-second refresh interval triggers
+- **THEN** system fetches new sensor shadow data in background
+- **AND** no loading spinner or animation is displayed
+- **AND** UI updates seamlessly when data arrives
+- **AND** 3D scene does not reset or re-render
+
+#### Scenario: Manual refresh shows loading
+- **WHEN** user clicks refresh button
+- **THEN** loading animation is displayed on button
+- **AND** button is disabled during fetch
+- **AND** animation stops when fetch completes
+
+#### Scenario: Refresh error handling
+- **WHEN** background refresh fails
+- **THEN** error is logged to console
+- **AND** current data remains displayed
+- **AND** no error toast is shown (silent failure)
+
+### Requirement: Sensor Status Color Enhancement
+The 3D house view SHALL display more prominent status colors on sensor markers.
+
+#### Scenario: Online status appearance
+- **WHEN** sensor status is "Online"
+- **THEN** LED sphere color is #10b981 (green)
+- **AND** LED emissive intensity is 2.0
+- **AND** base platform shows green tint
+
+#### Scenario: Offline status appearance
+- **WHEN** sensor status is "Offline"
+- **THEN** LED sphere color is #64748b (gray)
+- **AND** LED emissive intensity is 0.5
+- **AND** entire marker has reduced opacity (0.7)
+
+#### Scenario: Alert status appearance
+- **WHEN** sensor status is "Alert"
+- **THEN** LED sphere color is #ef4444 (red)
+- **AND** LED emissive intensity is 3.0
+- **AND** LED has pulsing animation effect

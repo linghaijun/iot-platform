@@ -15,6 +15,10 @@ export interface Device {
   description?: string
   createTime?: string
   updateTime?: string
+  positionX?: number | null
+  positionY?: number | null
+  positionZ?: number | null
+  showInHouse?: boolean
 }
 
 export interface DeviceStatistics {
@@ -282,6 +286,46 @@ export interface DevicePoint {
   createTime?: string
   updateTime?: string
   aggregationType?: string
+  showInHouse?: boolean
+  displayOrder?: number
+}
+
+export interface DevicePosition {
+  positionX: number | null
+  positionY: number | null
+  positionZ: number | null
+}
+
+export interface HouseViewPoint {
+  id: number
+  pointIdentifier: string
+  pointName: string
+  dataType: string
+  unit?: string
+  showInHouse: boolean
+  displayOrder: number
+  latestValue?: unknown
+  updateTime?: string
+}
+
+export interface HouseViewDevice {
+  id: number
+  deviceName: string
+  deviceCode: string
+  status: string
+  deviceTypeId?: number
+  typeCode?: string
+  positionX: number | null
+  positionY: number | null
+  positionZ: number | null
+  showInHouse: boolean
+  points: HouseViewPoint[]
+}
+
+export interface PointDisplayConfig {
+  pointId: number
+  showInHouse?: boolean
+  displayOrder?: number
 }
 
 export interface PointChartConfig {
@@ -313,5 +357,44 @@ export function updatePointChartConfig(pointId: number, aggregationType: string)
     url: `/v1/device-points/chart-config/${pointId}`,
     method: 'put',
     params: { aggregationType }
+  })
+}
+
+export function updateDevicePosition(id: number, position: DevicePosition): AxiosPromise<boolean> {
+  return request({
+    url: `/v1/devices/${id}/position`,
+    method: 'put',
+    data: position
+  })
+}
+
+export function updateDeviceHouseDisplay(id: number, showInHouse: boolean): AxiosPromise<boolean> {
+  return request({
+    url: `/v1/devices/${id}/house-display`,
+    method: 'put',
+    params: { showInHouse }
+  })
+}
+
+export function getHouseViewDevices(): AxiosPromise<HouseViewDevice[]> {
+  return request({
+    url: '/v1/devices/house-view',
+    method: 'get'
+  })
+}
+
+export function updatePointHouseDisplay(id: number, config: PointDisplayConfig): AxiosPromise<boolean> {
+  return request({
+    url: `/v1/device-points/${id}/house-display`,
+    method: 'put',
+    data: config
+  })
+}
+
+export function batchUpdatePointHouseDisplay(configs: PointDisplayConfig[]): AxiosPromise<boolean> {
+  return request({
+    url: '/v1/device-points/house-display/batch',
+    method: 'put',
+    data: configs
   })
 }

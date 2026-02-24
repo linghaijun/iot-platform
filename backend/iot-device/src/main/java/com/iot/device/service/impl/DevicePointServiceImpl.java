@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.iot.common.exception.BusinessException;
 import com.iot.common.constant.IotConstant;
 import com.iot.device.dto.PointChartConfigDTO;
+import com.iot.device.dto.PointDisplayConfigDTO;
 import com.iot.device.entity.DevicePoint;
 import com.iot.device.mapper.DevicePointMapper;
 import com.iot.device.service.DevicePointService;
@@ -152,5 +153,41 @@ public class DevicePointServiceImpl extends ServiceImpl<DevicePointMapper, Devic
         
         point.setAggregationType(aggregationType.toLowerCase());
         return updateById(point);
+    }
+    
+    @Override
+    public boolean updateHouseDisplay(Long id, PointDisplayConfigDTO config) {
+        DevicePoint point = getById(id);
+        if (point == null) {
+            throw new BusinessException("测点不存在");
+        }
+        DevicePoint updatePoint = new DevicePoint();
+        updatePoint.setId(id);
+        if (config.getShowInHouse() != null) {
+            updatePoint.setShowInHouse(config.getShowInHouse());
+        }
+        if (config.getDisplayOrder() != null) {
+            updatePoint.setDisplayOrder(config.getDisplayOrder());
+        }
+        return updateById(updatePoint);
+    }
+    
+    @Override
+    public boolean batchUpdateHouseDisplay(List<PointDisplayConfigDTO> configs) {
+        for (PointDisplayConfigDTO config : configs) {
+            if (config.getPointId() == null) {
+                continue;
+            }
+            DevicePoint updatePoint = new DevicePoint();
+            updatePoint.setId(config.getPointId());
+            if (config.getShowInHouse() != null) {
+                updatePoint.setShowInHouse(config.getShowInHouse());
+            }
+            if (config.getDisplayOrder() != null) {
+                updatePoint.setDisplayOrder(config.getDisplayOrder());
+            }
+            updateById(updatePoint);
+        }
+        return true;
     }
 }

@@ -42,34 +42,36 @@
       </div>
     </div>
 
+    <div class="glass-card p-6">
+      <h3 class="text-lg font-medium text-white mb-6">选择已保存的配置</h3>
+      <div class="flex items-center space-x-4">
+        <div class="flex-1">
+          <select 
+            v-model="selectedConfigId"
+            @change="onSavedConfigChange"
+            class="w-full px-3 py-2 bg-iot-dark border border-iot-border rounded-lg text-white"
+          >
+            <option :value="null">选择配置...</option>
+            <option v-for="cfg in savedConfigs" :key="cfg.id" :value="cfg.id">
+              {{ cfg.name }} ({{ cfg.deviceCount }} 设备)
+            </option>
+          </select>
+        </div>
+        <button 
+          v-if="selectedConfigId"
+          @click="deleteSavedConfig"
+          class="px-3 py-2 bg-red-600/20 text-red-400 rounded-lg hover:bg-red-600/30 text-sm"
+        >
+          删除
+        </button>
+      </div>
+    </div>
+
     <div class="grid grid-cols-2 gap-6">
       <div class="glass-card p-6">
         <h3 class="text-lg font-medium text-white mb-6">配置参数</h3>
         
         <div class="space-y-4">
-          <div class="flex items-center space-x-4">
-            <div class="flex-1">
-              <label class="block text-sm text-iot-muted mb-2">选择已保存的配置</label>
-              <select 
-                v-model="selectedConfigId"
-                @change="onSavedConfigChange"
-                class="w-full px-3 py-2 bg-iot-dark border border-iot-border rounded-lg text-white"
-              >
-                <option :value="null">选择配置...</option>
-                <option v-for="cfg in savedConfigs" :key="cfg.id" :value="cfg.id">
-                  {{ cfg.name }} ({{ cfg.deviceCount }} 设备)
-                </option>
-              </select>
-            </div>
-            <button 
-              v-if="selectedConfigId"
-              @click="deleteSavedConfig"
-              class="px-3 py-2 bg-red-600/20 text-red-400 rounded-lg hover:bg-red-600/30 text-sm"
-            >
-              删除
-            </button>
-          </div>
-
           <div>
             <label class="block text-sm text-iot-muted mb-2">模拟器名称</label>
             <input 
@@ -101,11 +103,10 @@
             <div>
               <label class="block text-sm text-iot-muted mb-2">设备数量</label>
               <input 
-                v-model.number="config.deviceCount" 
-                type="number" 
-                min="1" 
-                max="100"
-                class="w-full px-3 py-2 bg-iot-dark border border-iot-border rounded-lg text-white"
+                :value="computedDeviceCount"
+                type="number"
+                disabled
+                class="w-full px-3 py-2 bg-iot-dark border border-iot-border rounded-lg text-white disabled:opacity-70 disabled:cursor-not-allowed"
               />
             </div>
             <div>
@@ -422,7 +423,6 @@ let pollingTimer: ReturnType<typeof setInterval> | null = null
 
 const config = ref<SimulatorConfigRequest>({
   name: '',
-  deviceCount: 10,
   dataFrequencyMs: 1000,
   deviceTypeId: undefined,
   pointConfigs: [],
@@ -432,6 +432,13 @@ const config = ref<SimulatorConfigRequest>({
 const availablePoints = computed(() => {
   const addedPointIds = new Set(config.value.pointConfigs?.map(p => p.pointId) || [])
   return deviceTypePoints.value.filter(p => !addedPointIds.has(p.pointIdentifier))
+})
+
+const computedDeviceCount = computed(() => {
+  if (selectedDeviceIds.value.length > 0) {
+    return selectedDeviceIds.value.length
+  }
+  return 0
 })
 
 const statusText = computed(() => {
@@ -543,6 +550,32 @@ async function onSavedConfigChange() {
   try {
     const res = await loadSimulatorConfig(selectedConfigId.value)
     status.value = res.data
+    
+    // 回显配置到表单
+    if (res.data) {
+      config.value.name = res.data.name || ''
+      config.value.dataFrequencyMs = res.data.dataFrequencyMs || 1000
+      config.value.deviceTypeId = res.data.deviceTypeId
+      config.value.pointConfigs = res.data.pointConfigs || []
+      
+      // 回显选中的设备ID
+      if (res.data.deviceIds && res.data.deviceIds.length > 0) {
+        selectedDeviceIds.value = res.data.deviceIds
+      } else {
+        selectedDeviceIds.value = []
+      }
+      
+      // 如果有设备类型，加载点位信息
+      if (res.data.deviceTypeId) {
+        try {
+          const pointsRes = await getDeviceTypePoints(res.data.deviceTypeId)
+          deviceTypePoints.value = pointsRes.data || []
+        } catch (error) {
+          console.error('Failed to load device type points:', error)
+        }
+      }
+    }
+    
     ElMessage.success('配置已加载')
   } catch (error) {
     ElMessage.error('加载配置失败')
@@ -575,6 +608,7 @@ async function applyConfig() {
   loading.value = true
   try {
     config.value.deviceIds = selectedDeviceIds.value
+    config.value.deviceCount = computedDeviceCount.value
     await configureSimulator(config.value)
     ElMessage.success('配置已应用')
     await fetchStatus()
@@ -589,7 +623,14 @@ async function saveConfig() {
   saving.value = true
   try {
     config.value.deviceIds = selectedDeviceIds.value
-    await saveSimulatorConfig(config.value)
+    config.value.deviceCount = computedDeviceCount.value
+    // 如果当前有选中的配置，则更新该配置
+    if (selectedConfigId.value) {
+      config.value.configId = selectedConfigId.value
+    }
+    const res = await saveSimulatorConfig(config.value)
+    // 保存成功后更新选中的配置ID
+    selectedConfigId.value = res.data
     ElMessage.success('配置保存成功')
     await fetchSavedConfigs()
     await fetchStatus()

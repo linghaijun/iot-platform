@@ -23,19 +23,39 @@
       <div class="lg:col-span-2 glass-card p-6">
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-lg font-medium text-white">实时数据监控</h3>
-          <div class="flex space-x-2">
-            <button
-              v-for="period in ['1h', '6h', '24h', '7d']"
-              :key="period"
-              @click="activePeriod = period"
-              class="px-3 py-1 text-xs rounded-lg transition-colors"
-              :class="activePeriod === period ? 'bg-iot-primary text-white' : 'text-iot-muted hover:text-white'"
-            >
-              {{ period }}
-            </button>
+          <div class="flex items-center gap-2 text-xs text-iot-muted">
+            <span class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-iot-success"></span>
+              在线 {{ houseDevices.filter(d => d.status === 'Online').length }}
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-iot-muted"></span>
+              离线 {{ houseDevices.filter(d => d.status === 'Offline').length }}
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-iot-danger"></span>
+              告警 {{ houseDevices.filter(d => d.status === 'Alert').length }}
+            </span>
           </div>
         </div>
-        <div ref="chartRef" class="h-80"></div>
+        
+        <div class="h-80 relative">
+          <House3DMini
+            v-if="houseDataLoaded"
+            :devices="houseDevices"
+            :shadow-data-map="shadowDataMap"
+            :loading="houseLoading"
+            @navigate="handleSensorNavigate"
+          />
+          <div v-if="houseLoading" class="absolute inset-0 flex items-center justify-center bg-iot-dark/50">
+            <div class="flex items-center gap-2 text-iot-muted">
+              <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              <span>加载传感器数据...</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="glass-card p-6">
@@ -107,18 +127,20 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, h, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
-import { getDeviceStatistics, type DeviceStatistics } from '@/api/device'
+import { getDeviceStatistics, type DeviceStatistics, getHouseViewDevices, type HouseViewDevice } from '@/api/device'
 import { getRecentAlerts, type Alert } from '@/api/alert'
 import { getAllDevices, type Device } from '@/api/device'
+import { getDeviceShadowBatch } from '@/api/telemetry'
+import House3DMini from './components/House3DMini.vue'
 
-const chartRef = ref<HTMLElement>()
+const router = useRouter()
+
 const pieChartRef = ref<HTMLElement>()
-const activePeriod = ref('1h')
 const loading = ref(false)
 
-let chart: echarts.ECharts | null = null
 let pieChart: echarts.ECharts | null = null
 let refreshTimer: number | null = null
 
@@ -131,6 +153,11 @@ const deviceStats = ref<DeviceStatistics>({
 
 const recentAlerts = ref<Alert[]>([])
 const onlineDevices = ref<Device[]>([])
+
+const houseDevices = ref<HouseViewDevice[]>([])
+const shadowDataMap = ref<Record<string, Record<string, any>>>({})
+const houseLoading = ref(false)
+const houseDataLoaded = ref(false)
 
 const stats = computed(() => [
   { 
@@ -193,8 +220,12 @@ const getSeverityClass = (severity: string) => {
   return severityMap[severity] || 'bg-iot-primary'
 }
 
-const fetchDashboardData = async () => {
-  loading.value = true
+// 获取仪表盘数据，silent 为 true 时静默刷新（不显示 loading 遮罩）
+const fetchDashboardData = async (silent: boolean = false) => {
+  // 仅在非静默模式下显示 loading 遮罩
+  if (!silent) {
+    loading.value = true
+  }
   try {
     const [statsRes, alertsRes, devicesRes] = await Promise.all([
       getDeviceStatistics(),
@@ -204,6 +235,10 @@ const fetchDashboardData = async () => {
     
     if (statsRes.data) {
       deviceStats.value = statsRes.data
+      // 静默刷新时同步更新饼图
+      if (silent) {
+        updatePieChart()
+      }
     }
     
     if (alertsRes.data) {
@@ -215,78 +250,52 @@ const fetchDashboardData = async () => {
     }
   } catch (error) {
     console.error('Failed to fetch dashboard data:', error)
-    ElMessage.error('加载仪表盘数据失败')
+    // 静默模式下不弹出错误提示，避免干扰用户
+    if (!silent) {
+      ElMessage.error('加载仪表盘数据失败')
+    }
   } finally {
-    loading.value = false
+    if (!silent) {
+      loading.value = false
+    }
   }
 }
 
-const initChart = () => {
-  if (!chartRef.value) return
-  chart = echarts.init(chartRef.value)
-  
-  const xAxisData = []
-  const now = new Date()
-  for (let i = 0; i < 24; i++) {
-    xAxisData.push(now.getHours() - i + ':00')
-  }
-  xAxisData.reverse()
-
-  const option: echarts.EChartsOption = {
-    backgroundColor: 'transparent',
-    grid: { left: 50, right: 20, top: 20, bottom: 30 },
-    xAxis: {
-      type: 'category',
-      data: xAxisData,
-      axisLine: { lineStyle: { color: '#1e293b' } },
-      axisLabel: { color: '#94a3b8', fontSize: 11 },
-      splitLine: { show: false }
-    },
-    yAxis: {
-      type: 'value',
-      axisLine: { show: false },
-      axisLabel: { color: '#94a3b8', fontSize: 11 },
-      splitLine: { lineStyle: { color: '#1e293b', type: 'dashed' } }
-    },
-    series: [
-      {
-        name: '温度',
-        type: 'line',
-        smooth: true,
-        data: [],
-        lineStyle: { color: '#06b6d4', width: 2 },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(6, 182, 212, 0.3)' },
-            { offset: 1, color: 'rgba(6, 182, 212, 0)' }
-          ])
-        },
-        itemStyle: { color: '#06b6d4' }
-      },
-      {
-        name: '湿度',
-        type: 'line',
-        smooth: true,
-        data: [],
-        lineStyle: { color: '#8b5cf6', width: 2 },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(139, 92, 246, 0.3)' },
-            { offset: 1, color: 'rgba(139, 92, 246, 0)' }
-          ])
-        },
-        itemStyle: { color: '#8b5cf6' }
-      }
-    ],
-    tooltip: {
-      trigger: 'axis',
-      backgroundColor: '#1e293b',
-      borderColor: '#334155',
-      textStyle: { color: '#f1f5f9' }
+const fetchHouseData = async () => {
+  houseLoading.value = true
+  try {
+    const res = await getHouseViewDevices()
+    houseDevices.value = res.data || []
+    
+    if (houseDevices.value.length > 0) {
+      await fetchShadowData()
     }
+    
+    houseDataLoaded.value = true
+  } catch (error) {
+    console.error('Failed to fetch house data:', error)
+  } finally {
+    houseLoading.value = false
   }
+}
+
+const fetchShadowData = async () => {
+  if (houseDevices.value.length === 0) return
   
-  chart.setOption(option)
+  try {
+    const deviceIds = houseDevices.value.map(d => d.id)
+    const shadowRes = await getDeviceShadowBatch(deviceIds)
+    shadowDataMap.value = shadowRes.data || {}
+  } catch {
+    // ignore shadow errors silently
+  }
+}
+
+const handleSensorNavigate = (deviceId: number) => {
+  router.push({
+    path: '/dashboard/house3d',
+    query: { device: String(deviceId) }
+  })
 }
 
 const initPieChart = () => {
@@ -334,9 +343,14 @@ const updatePieChart = () => {
   })
 }
 
+// 启动自动刷新定时器（30秒间隔，静默刷新不显示 loading）
 const startAutoRefresh = () => {
   refreshTimer = window.setInterval(() => {
-    fetchDashboardData()
+    // 使用静默模式刷新，不显示 loading 遮罩
+    fetchDashboardData(true)
+    if (houseDataLoaded.value) {
+      fetchShadowData()
+    }
   }, 30000)
 }
 
@@ -348,19 +362,19 @@ const stopAutoRefresh = () => {
 }
 
 onMounted(async () => {
-  await fetchDashboardData()
-  initChart()
+  await Promise.all([
+    fetchDashboardData(),
+    fetchHouseData()
+  ])
   initPieChart()
   startAutoRefresh()
   window.addEventListener('resize', () => {
-    chart?.resize()
     pieChart?.resize()
   })
 })
 
 onUnmounted(() => {
   stopAutoRefresh()
-  chart?.dispose()
   pieChart?.dispose()
 })
 </script>

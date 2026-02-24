@@ -27,12 +27,25 @@ public class SimulatorConfigServiceImpl extends ServiceImpl<SimulatorConfigMappe
     
     @Override
     public SimulatorConfigEntity saveConfig(String name, SimulatorConfigRequest request) {
-        SimulatorConfigEntity entity = new SimulatorConfigEntity();
-        entity.setName(name);
+        SimulatorConfigEntity entity;
+        
+        // 如果有configId，则更新现有配置
+        if (request.getConfigId() != null) {
+            entity = getById(request.getConfigId());
+            if (entity == null) {
+                entity = new SimulatorConfigEntity();
+                entity.setName(name);
+                entity.setStatus("IDLE");
+            }
+        } else {
+            entity = new SimulatorConfigEntity();
+            entity.setName(name);
+            entity.setStatus("IDLE");
+        }
+        
         entity.setDeviceCount(request.getDeviceCount() != null ? request.getDeviceCount() : 10);
         entity.setDataFrequencyMs(request.getDataFrequencyMs() != null ? request.getDataFrequencyMs() : 1000);
         entity.setDeviceTypeId(request.getDeviceTypeId());
-        entity.setStatus("IDLE");
         
         if (request.getPointConfigs() != null && !request.getPointConfigs().isEmpty()) {
             try {
@@ -50,7 +63,7 @@ public class SimulatorConfigServiceImpl extends ServiceImpl<SimulatorConfigMappe
             }
         }
         
-        save(entity);
+        saveOrUpdate(entity);
         return entity;
     }
     

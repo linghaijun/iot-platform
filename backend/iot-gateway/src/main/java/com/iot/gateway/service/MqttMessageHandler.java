@@ -28,7 +28,7 @@ public class MqttMessageHandler {
     
     public void handleTelemetryMessage(String topic, String payload) {
         try {
-            String deviceId = extractDeviceId(topic);
+            Long deviceId = extractDeviceId(topic);
             log.info("Received telemetry from device: {}", deviceId);
             
             Map<String, Object> dataMap = objectMapper.readValue(payload, Map.class);
@@ -36,7 +36,7 @@ public class MqttMessageHandler {
             
             for (Map.Entry<String, Object> entry : dataMap.entrySet()) {
                 TelemetryData telemetry = new TelemetryData();
-                telemetry.setDeviceId(deviceId);
+                telemetry.setDeviceId(String.valueOf(deviceId));
                 telemetry.setPointId(entry.getKey());
                 telemetry.setValue(entry.getValue());
                 telemetry.setQuality(IotConstant.Point.QUALITY_GOOD);
@@ -47,7 +47,7 @@ public class MqttMessageHandler {
             String kafkaMessage = objectMapper.writeValueAsString(telemetryList);
             kafkaTemplate.send(IotConstant.Kafka.TOPIC_RAW, kafkaMessage);
             
-            log.info("Forwarded {} telemetry points to Kafka", telemetryList.size());
+            log.debug("Forwarded {} telemetry points to Kafka", telemetryList.size());
             
         } catch (Exception e) {
             log.error("Failed to handle telemetry message", e);
@@ -56,18 +56,14 @@ public class MqttMessageHandler {
     
     public void handleHeartbeatMessage(String topic, String payload) {
         try {
-            String deviceId = extractDeviceId(topic);
-            log.info("Received heartbeat from device: {}", deviceId);
+            Long deviceId = extractDeviceId(topic);
+            log.debug("Received heartbeat from device: {}", deviceId);
             
-            deviceConnectionService.updateDeviceOnlineStatus(deviceId, true);
-            
-            Map<String, Object> heartbeat = new HashMap<>();
-            heartbeat.put("deviceId", deviceId);
-            heartbeat.put("timestamp", Instant.now().toEpochMilli());
-            heartbeat.put("status", "online");
-            
-            String kafkaMessage = objectMapper.writeValueAsString(heartbeat);
-            kafkaTemplate.send(IotConstant.Kafka.TOPIC_PROCESSED, kafkaMessage);
+            if (!deviceConnectionService.isDeviceOnline(deviceId)) {
+                deviceConnectionService.updateDeviceOnlineStatus(deviceId, true);
+            } else {
+                deviceConnectionService.updateHeartbeat(deviceId);
+            }
             
         } catch (Exception e) {
             log.error("Failed to handle heartbeat message", e);
@@ -76,7 +72,7 @@ public class MqttMessageHandler {
     
     public void handleCommandResponse(String topic, String payload) {
         try {
-            String deviceId = extractDeviceId(topic);
+            Long deviceId = extractDeviceId(topic);
             log.info("Received command response from device: {}", deviceId);
             
             Map<String, Object> response = objectMapper.readValue(payload, Map.class);
@@ -90,11 +86,16 @@ public class MqttMessageHandler {
         }
     }
     
-    private String extractDeviceId(String topic) {
+    private Long extractDeviceId(String topic) {
         String[] parts = topic.split("/");
         if (parts.length >= 2) {
-            return parts[1];
+            try {
+                return Long.parseLong(parts[1]);
+            } catch (NumberFormatException e) {
+                log.warn("Invalid device ID in topic: {}", topic);
+                return null;
+            }
         }
-        return topic;
+        return null;
     }
 }

@@ -8,17 +8,21 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.iot.common.exception.BusinessException;
 import com.iot.common.constant.IotConstant;
 import com.iot.device.dto.DeviceLocationDTO;
+import com.iot.device.dto.DevicePositionDTO;
 import com.iot.device.dto.DeviceStatisticsDTO;
+import com.iot.device.dto.HouseViewDeviceDTO;
 import com.iot.device.dto.RegionStatisticsDTO;
 import com.iot.device.entity.Device;
 import com.iot.device.entity.DeviceGroup;
 import com.iot.device.entity.DevicePoint;
 import com.iot.device.entity.DeviceTypePoint;
 import com.iot.device.mapper.DeviceMapper;
+import com.iot.device.entity.DeviceType;
 import com.iot.device.service.DeviceGroupService;
 import com.iot.device.service.DevicePointService;
 import com.iot.device.service.DeviceService;
 import com.iot.device.service.DeviceTypePointService;
+import com.iot.device.service.DeviceTypeService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,13 +41,16 @@ public class DeviceServiceImpl extends ServiceImpl<DeviceMapper, Device> impleme
     private final DeviceGroupService deviceGroupService;
     private final DeviceTypePointService deviceTypePointService;
     private final DevicePointService devicePointService;
+    private final DeviceTypeService deviceTypeService;
 
     public DeviceServiceImpl(DeviceGroupService deviceGroupService,
                             DeviceTypePointService deviceTypePointService,
-                            DevicePointService devicePointService) {
+                            DevicePointService devicePointService,
+                            DeviceTypeService deviceTypeService) {
         this.deviceGroupService = deviceGroupService;
         this.deviceTypePointService = deviceTypePointService;
         this.devicePointService = devicePointService;
+        this.deviceTypeService = deviceTypeService;
     }
 
     @Override
@@ -253,5 +260,90 @@ public class DeviceServiceImpl extends ServiceImpl<DeviceMapper, Device> impleme
         result.sort((a, b) -> Long.compare(b.getCount(), a.getCount()));
 
         return result.size() > 4 ? result.subList(0, 4) : result;
+    }
+
+    @Override
+    public boolean updateDevicePosition(Long id, DevicePositionDTO position) {
+        Device device = getById(id);
+        if (device == null) {
+            throw new BusinessException("设备不存在");
+        }
+        Device updateDevice = new Device();
+        updateDevice.setId(id);
+        updateDevice.setPositionX(position.getPositionX());
+        updateDevice.setPositionY(position.getPositionY());
+        updateDevice.setPositionZ(position.getPositionZ());
+        return updateById(updateDevice);
+    }
+
+    @Override
+    public boolean updateHouseDisplay(Long id, Boolean showInHouse) {
+        Device device = getById(id);
+        if (device == null) {
+            throw new BusinessException("设备不存在");
+        }
+        Device updateDevice = new Device();
+        updateDevice.setId(id);
+        updateDevice.setShowInHouse(showInHouse);
+        return updateById(updateDevice);
+    }
+
+    @Override
+    public List<HouseViewDeviceDTO> getHouseViewDevices() {
+        List<Device> devices = list(new LambdaQueryWrapper<Device>()
+                .isNotNull(Device::getPositionX)
+                .ne(Device::getShowInHouse, false)
+                .orderByDesc(Device::getId));
+        
+        List<HouseViewDeviceDTO> result = new ArrayList<>();
+        
+        for (Device device : devices) {
+            HouseViewDeviceDTO dto = new HouseViewDeviceDTO();
+            dto.setId(device.getId());
+            dto.setDeviceName(device.getDeviceName());
+            dto.setDeviceCode(device.getDeviceCode());
+            dto.setStatus(device.getStatus());
+            dto.setDeviceTypeId(device.getDeviceTypeId());
+            
+            if (device.getDeviceTypeId() != null) {
+                DeviceType deviceType = deviceTypeService.getById(device.getDeviceTypeId());
+                if (deviceType != null) {
+                    dto.setTypeCode(deviceType.getTypeCode());
+                }
+            }
+            
+            dto.setPositionX(device.getPositionX());
+            dto.setPositionY(device.getPositionY());
+            dto.setPositionZ(device.getPositionZ());
+            dto.setShowInHouse(device.getShowInHouse());
+            
+            List<DevicePoint> points = devicePointService.listByDeviceId(device.getId());
+            List<HouseViewDeviceDTO.PointWithDataDTO> pointDTOs = new ArrayList<>();
+            
+            for (DevicePoint point : points) {
+                if (Boolean.TRUE.equals(point.getShowInHouse()) || point.getShowInHouse() == null) {
+                    HouseViewDeviceDTO.PointWithDataDTO pointDTO = new HouseViewDeviceDTO.PointWithDataDTO();
+                    pointDTO.setId(point.getId());
+                    pointDTO.setPointIdentifier(point.getPointIdentifier());
+                    pointDTO.setPointName(point.getPointName());
+                    pointDTO.setDataType(point.getDataType());
+                    pointDTO.setUnit(point.getUnit());
+                    pointDTO.setShowInHouse(point.getShowInHouse());
+                    pointDTO.setDisplayOrder(point.getDisplayOrder());
+                    pointDTOs.add(pointDTO);
+                }
+            }
+            
+            pointDTOs.sort((a, b) -> {
+                if (a.getDisplayOrder() == null) return 1;
+                if (b.getDisplayOrder() == null) return -1;
+                return a.getDisplayOrder().compareTo(b.getDisplayOrder());
+            });
+            
+            dto.setPoints(pointDTOs);
+            result.add(dto);
+        }
+        
+        return result;
     }
 }

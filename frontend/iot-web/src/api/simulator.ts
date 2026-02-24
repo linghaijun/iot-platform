@@ -100,6 +100,9 @@ export interface SimulatorStatusResponse {
   lastDataTime?: string
   devices?: SimulatedDevice[]
   configId?: number
+  deviceTypeId?: number
+  pointConfigs?: PointConfig[]
+  deviceIds?: number[]
 }
 
 export interface DeviceControlRequest {

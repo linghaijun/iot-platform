@@ -29,7 +29,7 @@ public class DeviceLocationController {
     
     @GetMapping("/{id}")
     @Operation(summary = "获取位置详情")
-    public Result<DeviceLocation> get(@PathVariable Long id) {
+    public Result<DeviceLocation> get(@PathVariable("id") Long id) {
         DeviceLocation location = deviceLocationService.getById(id);
         if (location == null) {
             return Result.error("位置不存在");
@@ -53,7 +53,7 @@ public class DeviceLocationController {
     
     @DeleteMapping("/{id}")
     @Operation(summary = "删除位置")
-    public Result<Boolean> delete(@PathVariable Long id) {
+    public Result<Boolean> delete(@PathVariable("id") Long id) {
         boolean success = deviceLocationService.deleteDeviceLocation(id);
         return success ? Result.success(true) : Result.error("删除失败");
     }

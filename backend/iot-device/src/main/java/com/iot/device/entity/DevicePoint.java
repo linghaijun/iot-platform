@@ -38,6 +38,12 @@ public class DevicePoint implements Serializable {
     
     private String description;
     
+    @TableField("show_in_house")
+    private Boolean showInHouse;
+    
+    @TableField("display_order")
+    private Integer displayOrder;
+    
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
     

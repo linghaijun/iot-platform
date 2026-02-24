@@ -20,6 +20,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '仪表盘', icon: 'dashboard' }
       },
       {
+        path: 'dashboard/house3d',
+        name: 'House3D',
+        component: () => import('@/views/dashboard/house3d/index.vue'),
+        meta: { title: '3D房屋监控', hidden: true }
+      },
+      {
         path: 'devices',
         name: 'Devices',
         component: () => import('@/views/devices/index.vue'),
