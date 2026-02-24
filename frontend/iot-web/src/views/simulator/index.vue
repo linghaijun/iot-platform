@@ -469,10 +469,12 @@ function addSelectedPoint() {
   if (!selectedPointToAdd.value) return
   
   const point = selectedPointToAdd.value
+  // 映射 dataType: integer/float -> number
+  const mappedDataType = mapDataType(point.dataType)
   config.value.pointConfigs?.push({
     pointId: point.pointIdentifier,
     pointName: point.pointName,
-    dataType: point.dataType || 'number',
+    dataType: mappedDataType,
     unit: point.unit || '',
     pattern: 'random',
     minValue: 0,
@@ -480,6 +482,15 @@ function addSelectedPoint() {
   })
   
   selectedPointToAdd.value = null
+}
+
+function mapDataType(dataType: string | undefined): string {
+  if (!dataType) return 'number'
+  const type = dataType.toLowerCase()
+  if (type === 'integer' || type === 'float' || type === 'double') {
+    return 'number'
+  }
+  return type
 }
 
 function removePoint(index: number) {
@@ -528,7 +539,7 @@ async function onDeviceTypeChange() {
     config.value.pointConfigs = points.map(point => ({
       pointId: point.pointIdentifier,
       pointName: point.pointName,
-      dataType: point.dataType || 'number',
+      dataType: mapDataType(point.dataType),
       unit: point.unit || '',
       pattern: 'random',
       minValue: 0,
@@ -556,7 +567,11 @@ async function onSavedConfigChange() {
       config.value.name = res.data.name || ''
       config.value.dataFrequencyMs = res.data.dataFrequencyMs || 1000
       config.value.deviceTypeId = res.data.deviceTypeId
-      config.value.pointConfigs = res.data.pointConfigs || []
+      // 确保每个点位的 dataType 有默认值并进行映射
+      config.value.pointConfigs = (res.data.pointConfigs || []).map(p => ({
+        ...p,
+        dataType: mapDataType(p.dataType)
+      }))
       
       // 回显选中的设备ID
       if (res.data.deviceIds && res.data.deviceIds.length > 0) {

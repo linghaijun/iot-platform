@@ -97,37 +97,36 @@ INSERT INTO sys_user (username, password, email, phone, nickname, status, role_i
 ('test_user', '$2a$10$EqKcp1WFKVQISheBxkV3FeYMmM8sOBfKLOlLGiXfY6wRvFJYqGKCe', 'test@iot.com', '13800000006', '测试用户', 0, 4);
 
 -- ============================================
--- 4. 设备类型
+-- 4. 设备类型 - 家庭传感器
 -- ============================================
 INSERT INTO device_type (type_name, type_code, description, icon, manufacturer, model) VALUES
-('温湿度传感器', 'TEMP_HUMIDITY_SENSOR', '用于监测环境温度和湿度', 'icon-temp', '华为', 'TH-2000'),
-('智能电表', 'SMART_METER', '智能电力监测设备', 'icon-meter', '施耐德电气', 'PM5560'),
-('智能门锁', 'SMART_LOCK', '支持远程控制的智能门锁', 'icon-lock', '小米', 'XM-L01'),
-('摄像头', 'CAMERA', '高清网络摄像头', 'icon-camera', '海康威视', 'DS-2CD2143G2-I'),
-('空调控制器', 'AC_CONTROLLER', '中央空调智能控制器', 'icon-ac', '大金', 'DK-CTRL-500'),
-('烟雾探测器', 'SMOKE_DETECTOR', '火灾烟雾报警探测器', 'icon-smoke', '霍尼韦尔', 'XLS100'),
-('水浸传感器', 'WATER_SENSOR', '漏水检测传感器', 'icon-water', '博世', 'BWT-100'),
-('智能照明', 'SMART_LIGHT', '智能LED照明控制', 'icon-light', '飞利浦', 'HUE-PRO'),
-('门禁控制器', 'ACCESS_CONTROL', '门禁系统控制器', 'icon-door', '中控智慧', 'ZKTeco-K40'),
-('环境监测站', 'ENV_STATION', '综合环境监测设备', 'icon-env', '西门子', 'SITRANS');
+('温湿度传感器', 'TEMP_HUMIDITY_SENSOR', '用于监测家庭环境温度和湿度', 'icon-temp', '小米', 'WSDCGQ11LM'),
+('人体红外传感器', 'PIR_SENSOR', '检测人体移动和存在', 'icon-pir', '小米', 'RTCGQ01LM'),
+('门窗传感器', 'DOOR_WINDOW_SENSOR', '检测门窗开关状态', 'icon-door', '小米', 'MCCGQ01LM'),
+('烟雾报警器', 'SMOKE_DETECTOR', '家庭火灾烟雾报警', 'icon-smoke', '小米', 'JTYJ-GD-01LM/BW'),
+('天然气报警器', 'GAS_DETECTOR', '检测天然气泄漏', 'icon-gas', '小米', 'JTQJ-BF-01LM/BW'),
+('水浸传感器', 'WATER_SENSOR', '检测漏水/水浸', 'icon-water', '小米', 'SJCGQ11LM'),
+('光照传感器', 'LIGHT_SENSOR', '检测环境光照强度', 'icon-light', '小米', 'GZCGQ01LM'),
+('智能插座', 'SMART_PLUG', '智能电源插座，可计量功耗', 'icon-plug', '小米', 'ZNCZ02LM'),
+('智能灯', 'SMART_LIGHT', '智能LED照明控制', 'icon-bulb', '飞利浦', 'HUE-White'),
+('空气质量传感器', 'AIR_QUALITY_SENSOR', '监测室内空气质量', 'icon-air', '青萍', 'CGS1');
 
 -- ============================================
--- 5. 设备分组
+-- 5. 设备分组 - 家庭区域
 -- ============================================
 INSERT INTO device_group (group_name, parent_id, description, sort_order) VALUES
--- 一级分组
-('总部大楼', NULL, '总部办公大楼设备', 1),
-('研发中心', NULL, '研发中心设备', 2),
-('生产基地', NULL, '生产基地设备', 3),
--- 二级分组
-('总部-1楼', 1, '总部大楼1楼', 1),
-('总部-2楼', 1, '总部大楼2楼', 2),
-('总部-3楼', 1, '总部大楼3楼', 3),
-('研发-实验室', 2, '研发实验室', 1),
-('研发-办公区', 2, '研发办公区域', 2),
-('生产-车间A', 3, '生产车间A区', 1),
-('生产-车间B', 3, '生产车间B区', 2),
-('生产-仓库', 3, '生产仓库区域', 3);
+-- 一级分组 - 家庭楼层
+('一层', NULL, '一层区域设备', 1),
+('二层', NULL, '二层区域设备', 2),
+('室外', NULL, '室外区域设备', 3),
+-- 二级分组 - 房间
+('客厅', 1, '一层客厅', 1),
+('厨房', 1, '一层厨房', 2),
+('卫生间', 1, '一层卫生间', 3),
+('卧室', 2, '二层主卧', 1),
+('书房', 2, '二层书房', 2),
+('阳台', 3, '室外阳台', 1),
+('车库', 3, '室外车库', 2);
 
 -- ============================================
 -- 6. 设备位置
