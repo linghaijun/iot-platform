@@ -304,7 +304,24 @@ INSERT INTO alert_rule (rule_name, rule_type, device_type_id, point_identifier, 
 ('设备离线告警', 'offline', NULL, NULL, NULL, NULL, 'Warning', 300, 1, 'email', '设备离线超过5分钟');
 
 -- ============================================
--- 10. 系统配置
+-- 10. 设备测点实例初始化
+-- ============================================
+-- 为每个设备创建测点实例，基于设备类型测点配置
+INSERT INTO device_point (device_id, point_identifier, point_name, data_type, unit, access_mode, description)
+SELECT 
+    d.id AS device_id,
+    dtp.point_identifier,
+    dtp.point_name,
+    dtp.data_type,
+    dtp.unit,
+    dtp.access_mode,
+    dtp.description
+FROM device d
+JOIN device_type_point dtp ON d.device_type_id = dtp.device_type_id
+ORDER BY d.id, dtp.id;
+
+-- ============================================
+-- 11. 系统配置
 -- ============================================
 INSERT INTO sys_config (config_key, config_value, config_type, config_scope, service_name, environment, description) VALUES
 ('system.name', 'IoT Platform', 'string', 'system', NULL, NULL, '系统名称'),
@@ -326,5 +343,7 @@ UNION ALL
 SELECT '设备类型统计', COUNT(*) FROM device_type
 UNION ALL
 SELECT '设备统计', COUNT(*) FROM device
+UNION ALL
+SELECT '设备测点统计', COUNT(*) FROM device_point
 UNION ALL
 SELECT '告警规则统计', COUNT(*) FROM alert_rule;
